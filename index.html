@@ -37,6 +37,7 @@
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   h2{font-size:clamp(28px,5vw,40px);font-weight:900;margin:4px 0 18px;text-transform:uppercase;letter-spacing:2px;line-height:1.05}
   h3{margin:28px 0 12px;font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}
+  .year-head{margin:26px 0 12px;padding:10px 14px;background:#fff;color:#000;border-radius:12px;font-size:22px;font-weight:900;letter-spacing:2px}
   /* ---- hero ---- */
   .hero{background:linear-gradient(135deg,#1e1e22 0%,#000 70%);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,36px);margin-bottom:22px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
   .hero-kicker{margin:0 0 10px;color:var(--grey);font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
@@ -237,6 +238,8 @@
       <div class="toolbar">
         <label for="filterType" style="margin:0">Filtrar:</label>
         <select id="filterType"><option value="todos">Todos</option><option value="amistoso">Amistosos</option><option value="torneio">Torneios</option></select>
+        <label for="filterYear" style="margin:0">Ano:</label>
+        <select id="filterYear"><option value="todos">Todos os anos</option></select>
       </div>
       <div id="matchList"></div>
     </section>
@@ -465,17 +468,30 @@ function matchCard(m){
 }
 function renderMatches(){
   const f = document.getElementById('filterType').value;
+  const yearSel = document.getElementById('filterYear');
+  // Anos presentes nas partidas (do mais recente ao mais antigo).
+  const years = [...new Set(state.matches.map(m=>String(m.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b.localeCompare(a));
+  const prevYear = yearSel.value;
+  yearSel.innerHTML = '<option value="todos">Todos os anos</option>' + years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  yearSel.value = years.includes(prevYear) ? prevYear : 'todos';
+  const fy = yearSel.value;
   let list = [...state.matches].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   if(f!=='todos') list = list.filter(m=>m.type===f);
+  if(fy!=='todos') list = list.filter(m=>String(m.date||'').slice(0,4)===fy);
   const el = document.getElementById('matchList');
   if(!list.length){ el.innerHTML = '<div class="empty">Nenhuma partida neste filtro. Cadastre uma partida acima.</div>'; return; }
   const admin = isAdmin();
-  el.innerHTML = list.map(m => {
+  const card = m => {
     const scorers = (m.scorers||[]).filter(s=>(Number(s.goals)||0)+(Number(s.assists)||0)>0);
     const det = scorers.length ? '<p>'+scorers.map(s=>esc(playerName(s.playerId))+' — '+Number(s.goals||0)+' gol(s), '+Number(s.assists||0)+' assist.').join('<br>')+'</p>' : '';
     const actions = admin ? '<div><button class="btn small" onclick="editMatch(\''+m.id+'\')">Editar</button><button class="btn small danger" onclick="deleteMatch(\''+m.id+'\')">Excluir</button></div>' : '';
     return '<div class="item"><div class="top"><div><strong>'+fmtDate(m.date)+'</strong> '+(m.type==='torneio'?'<span class="badge">Torneio</span>':'<span class="badge light">Amistoso</span>')+(m.type==='torneio'&&m.tournament?' · '+esc(m.tournament):'')+'<br><span class="muted">Mancha Negra x '+esc(m.opponent)+'</span></div><div class="score">'+Number(m.gf)+' x '+Number(m.ga)+'</div></div>'+det+(m.notes?'<p class="muted">'+esc(m.notes)+'</p>':'')+actions+'</div>';
-  }).join('');
+  };
+  // Agrupa as partidas por ano, do mais recente ao mais antigo.
+  const groups = {};
+  list.forEach(m=>{ const y = String(m.date||'').slice(0,4) || 'Sem ano'; (groups[y] = groups[y] || []).push(m); });
+  const orderedYears = Object.keys(groups).sort((a,b)=>b.localeCompare(a));
+  el.innerHTML = orderedYears.map(y=>'<h3 class="year-head">'+esc(y)+'</h3>'+groups[y].map(card).join('')).join('');
 }
 function renderRanking(){
   const r = computeRanking().sort((a,b)=> b[sortMode]-a[sortMode] || b.gols-a.gols || a.name.localeCompare(b.name));
@@ -557,6 +573,7 @@ document.getElementById('matchForm').addEventListener('submit', async e => {
 });
 document.getElementById('matchCancel').addEventListener('click', () => { document.getElementById('matchForm').reset(); editingScorers={}; document.getElementById('matchId').value=''; document.getElementById('matchSubmit').textContent='Salvar partida'; document.getElementById('matchCancel').style.display='none'; renderScorers(); });
 document.getElementById('filterType').addEventListener('change', renderMatches);
+document.getElementById('filterYear').addEventListener('change', renderMatches);
 document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { sortMode = b.dataset.sort; renderRanking(); }));
 
 document.getElementById('exportBtn').addEventListener('click', () => {
