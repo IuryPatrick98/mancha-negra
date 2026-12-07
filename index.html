@@ -7,57 +7,102 @@
 <meta name="description" content="Histórico do Mancha Negra: amistosos, torneios, artilharia, assistências e partidas passadas.">
 <link rel="icon" href="logo.png">
 <style>
-  :root{--black:#0a0a0a;--white:#ffffff;--grey:#f2f2f2;--mid:#6b6b6b;--line:#d9d9d9;--radius:14px}
+  :root{
+    --bg:#0a0a0b; --panel:#141416; --panel2:#1b1b1e; --line:#2b2b30; --line2:#3d3d44;
+    --white:#ffffff; --grey:#c9c9cd; --muted:#8e8e95;
+    --radius:18px;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--white);color:var(--black);line-height:1.5}
-  header{background:var(--black);color:var(--white);padding:22px 16px}
-  .wrap{max-width:980px;margin:0 auto;padding:0 16px}
-  .brand{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-  .brand img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
-  .brand h1{margin:0;font-size:34px;letter-spacing:2px;text-transform:uppercase}
-  .brand p{margin:4px 0 0;color:#cfcfcf}
-  nav{background:#111;border-top:1px solid #333}
-  nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}
-  nav button{background:transparent;color:#fff;border:1px solid #555;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
-  nav button.active{background:#fff;color:#000;border-color:#fff;font-weight:bold}
-  main{padding:24px 0 60px}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--white);line-height:1.5;
+    background-image:repeating-linear-gradient(-45deg,transparent 0 26px,rgba(255,255,255,.014) 26px 27px)}
+  ::selection{background:#fff;color:#000}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 18px}
+  /* ---- header ---- */
+  header{background:rgba(8,8,9,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:20px 0}
+  .brand{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .brand img{width:88px;height:88px;object-fit:contain;background:#fff;border-radius:18px;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+  .brand h1{margin:0;font-size:clamp(30px,6vw,46px);font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1}
+  .brand p{margin:8px 0 0;color:var(--grey);font-size:15px}
+  /* ---- nav (sticky) ---- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(10,10,11,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px}
+  nav button{background:transparent;color:#e8e8ea;border:1.5px solid var(--line2);border-radius:999px;padding:9px 18px;cursor:pointer;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;transition:all .15s ease}
+  nav button:hover{border-color:#fff;color:#fff}
+  nav button.active{background:#fff;color:#000;border-color:#fff}
+  /* ---- layout ---- */
+  main{padding:28px 0 64px}
   section{display:none}
-  section.active{display:block}
-  h2{font-size:26px;margin:6px 0 14px;text-transform:uppercase;letter-spacing:1px}
-  h3{margin:22px 0 10px}
-  .notice{background:#fff8d6;border:2px solid #000;border-radius:var(--radius);padding:12px 14px;margin-bottom:20px;font-size:14px}
+  section.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2{font-size:clamp(28px,5vw,40px);font-weight:900;margin:4px 0 18px;text-transform:uppercase;letter-spacing:2px;line-height:1.05}
+  h2::before{content:"";display:inline-block;width:14px;height:14px;background:#fff;margin-right:12px;transform:skewX(-14deg)}
+  h3{margin:28px 0 12px;font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}
+  /* ---- hero ---- */
+  .hero{background:linear-gradient(135deg,#1e1e22 0%,#000 70%);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,36px);margin-bottom:22px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .hero-kicker{margin:0 0 10px;color:var(--grey);font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+  .hero-title{margin:0;font-size:clamp(32px,7vw,58px);font-weight:900;line-height:.98;letter-spacing:1px;text-transform:uppercase}
+  .hero-title::before{display:none}
+  .hero-sub{margin:14px 0 0;color:var(--grey);font-size:16px;max-width:560px}
+  /* ---- stat cards ---- */
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-  .card{border:2px solid #000;border-radius:var(--radius);padding:16px;background:#fff}
-  .card .num{font-size:34px;font-weight:bold;line-height:1}
-  .card .label{color:var(--mid);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-top:6px}
-  .card.dark{background:#000;color:#fff}
-  .card.dark .label{color:#bbb}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;background:var(--panel);transition:transform .15s ease,border-color .15s ease}
+  .card:hover{transform:translateY(-2px);border-color:#555}
+  .card .num{font-size:clamp(34px,5vw,46px);font-weight:900;line-height:1;letter-spacing:-1px}
+  .card .label{color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;margin-top:8px}
+  .grid .card:first-child{background:#fff;color:#000}
+  .grid .card:first-child .label{color:#555}
+  .card.dark{background:#fff;color:#000;border-color:#fff}
+  .card.dark .label{color:#555}
   .highlight{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-  form{border:2px solid #000;border-radius:var(--radius);padding:16px;background:var(--grey);margin-bottom:20px}
-  label{display:block;font-weight:bold;font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 4px}
-  input,select,textarea{width:100%;padding:10px;border:2px solid #000;border-radius:8px;font-size:15px;background:#fff;color:#000}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  /* ---- forms ---- */
+  form{border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,26px);background:var(--panel);margin-bottom:22px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  label{display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:1.2px;margin:14px 0 6px;color:var(--grey)}
+  input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line2);border-radius:12px;font-size:15px;background:#0a0a0b;color:#fff;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+  input::placeholder,textarea::placeholder{color:#666}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:640px){.row{grid-template-columns:1fr}}
-  button.btn{background:#000;color:#fff;border:2px solid #000;border-radius:999px;padding:10px 18px;cursor:pointer;font-size:15px;font-weight:bold;margin-top:14px}
-  button.btn.ghost{background:#fff;color:#000}
-  button.btn.small{padding:6px 12px;font-size:13px;margin:0 4px 0 0}
-  button.btn.danger{background:#fff;color:#000;border-color:#000}
-  .item{border:2px solid #000;border-radius:var(--radius);padding:14px;margin-bottom:12px;background:#fff}
-  .item .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
-  .item .score{font-size:24px;font-weight:bold}
-  .badge{display:inline-block;background:#000;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;text-transform:uppercase;letter-spacing:1px}
-  .badge.light{background:#fff;color:#000;border:1px solid #000}
-  .muted{color:var(--mid)}
-  table{width:100%;border-collapse:collapse;background:#fff}
-  th,td{border:1px solid #000;padding:10px;text-align:left}
-  th{background:#000;color:#fff;text-transform:uppercase;font-size:12px;letter-spacing:1px}
+  /* scoreboard: big score inputs */
+  .scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin-top:6px}
+  .scoreboard label{text-align:center}
+  .scoreboard input{font-size:clamp(30px,6vw,42px);font-weight:900;text-align:center;padding:12px 8px;border-radius:16px}
+  .scoreboard .vs{font-size:32px;font-weight:900;color:var(--muted);padding-bottom:14px}
+  @media(max-width:480px){.scoreboard{grid-template-columns:1fr 1fr}.scoreboard .vs{display:none}}
+  /* ---- buttons ---- */
+  button.btn{background:#fff;color:#000;border:2px solid #fff;border-radius:999px;padding:12px 24px;cursor:pointer;font-size:14px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-top:16px;transition:all .15s ease}
+  button.btn:hover{background:transparent;color:#fff}
+  button.btn.ghost{background:transparent;color:#fff;border-color:var(--line2)}
+  button.btn.ghost:hover{border-color:#fff}
+  button.btn.small{padding:8px 14px;font-size:12px;margin:0 6px 0 0}
+  button.btn.danger{background:transparent;color:var(--grey);border-color:var(--line2)}
+  button.btn.danger:hover{color:#fff;border-color:#fff}
+  /* ---- lists / items ---- */
+  .item{border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:12px;background:var(--panel)}
+  .item .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  .item .score{font-size:30px;font-weight:900;background:#fff;color:#000;padding:4px 16px;border-radius:12px;letter-spacing:1px;white-space:nowrap}
+  .badge{display:inline-block;background:#fff;color:#000;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}
+  .badge.light{background:transparent;color:var(--grey);border:1.5px solid var(--line2)}
+  .muted{color:var(--muted)}
+  /* ---- table ---- */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+  table{width:100%;border-collapse:collapse;background:var(--panel)}
+  th,td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel2)}
+  th{background:#000;color:#fff;text-transform:uppercase;font-size:12px;letter-spacing:1.5px}
   td.num,th.num{text-align:center}
-  .empty{border:2px dashed #999;border-radius:var(--radius);padding:22px;text-align:center;color:var(--mid)}
-  .scorer{display:grid;grid-template-columns:1fr 90px 90px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-  .scorer label{margin:0;text-transform:none;letter-spacing:0;font-size:15px}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  td strong{font-size:16px}
+  tbody tr:first-child td{font-weight:600}
+  .empty{border:2px dashed var(--line2);border-radius:var(--radius);padding:26px;text-align:center;color:var(--muted)}
+  .scorer{display:grid;grid-template-columns:1fr 90px 110px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .scorer label{margin:0;text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;color:#fff}
+  .scorer input{text-align:center;font-weight:800}
+  @media(max-width:560px){.scorer{grid-template-columns:1fr 70px 90px}}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
   .toolbar select{width:auto}
-  footer{border-top:2px solid #000;padding:20px 0;color:var(--mid);font-size:13px}
+  footer{border-top:1px solid var(--line);padding:24px 0 32px;color:var(--muted);font-size:13px}
+  footer .fine{margin-top:8px;font-size:12px}
 </style>
 </head>
 <body>
@@ -80,10 +125,12 @@
 </nav>
 <main>
   <div class="wrap">
-    <div class="notice"><strong>Aviso:</strong> os dados ficam salvos apenas neste navegador (localStorage). Eles não sincronizam entre pessoas ou aparelhos. Faça backup com o botão “Exportar dados” na página inicial.</div>
-
     <section id="inicio" class="active">
-      <h2>Início</h2>
+      <div class="hero">
+        <p class="hero-kicker">Mancha Negra — Histórico do time</p>
+        <h2 class="hero-title">Toda a história<br>em um só lugar</h2>
+        <p class="hero-sub">Amistosos, torneios, artilharia e assistências. Registre as partidas e o ranking se monta sozinho.</p>
+      </div>
       <div class="grid" id="stats"></div>
       <h3>Destaques</h3>
       <div class="highlight" id="highlights"></div>
@@ -111,9 +158,10 @@
           <div><label for="mOpponent">Adversário</label><input type="text" id="mOpponent" required placeholder="Ex.: Time Verde"></div>
           <div><label for="mTournament">Nome do torneio (só para torneio)</label><input type="text" id="mTournament" placeholder="Ex.: Copa da Semana"></div>
         </div>
-        <div class="row">
-          <div><label for="mGf">Gols do Mancha Negra</label><input type="number" id="mGf" min="0" value="0" required></div>
-          <div><label for="mGa">Gols do adversário</label><input type="number" id="mGa" min="0" value="0" required></div>
+        <div class="scoreboard">
+          <div><label for="mGf">Mancha Negra</label><input type="number" id="mGf" min="0" value="0" required></div>
+          <div class="vs" aria-hidden="true">×</div>
+          <div><label for="mGa">Adversário</label><input type="number" id="mGa" min="0" value="0" required></div>
         </div>
         <label for="mNotes">Observações</label>
         <textarea id="mNotes" rows="2" placeholder="Ex.: jogo fora de casa, campo molhado..."></textarea>
@@ -138,7 +186,7 @@
         <button class="btn small ghost" data-sort="assists">Assistências</button>
         <button class="btn small ghost" data-sort="ga">Gols + Assistências</button>
       </div>
-      <div id="rankingTable"></div>
+      <div id="rankingTable" class="table-wrap"></div>
     </section>
 
     <section id="elenco">
@@ -162,7 +210,7 @@
   </div>
 </main>
 <footer>
-  <div class="wrap">Mancha Negra — histórico do time. Dados salvos localmente no navegador (localStorage).</div>
+  <div class="wrap"><strong style="color:#fff">MANCHA NEGRA</strong> — histórico do time.<div class="fine">Dados salvos apenas neste navegador (localStorage) — não sincronizam entre pessoas ou aparelhos. Faça backup com “Exportar dados” na página inicial.</div></div>
 </footer>
 <script>
 const KEY = 'mancha-negra-v1';

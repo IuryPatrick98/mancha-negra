@@ -2,6 +2,7 @@
 
 Site estático em preto e branco para registrar o histórico do time **Mancha Negra**:
 amistosos, torneios, artilharia, assistências e partidas passadas.
+Visual esportivo e ousado, em tema escuro.
 
 ## O que tem
 
