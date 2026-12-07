@@ -437,17 +437,18 @@ document.querySelectorAll('nav button').forEach(b => b.addEventListener('click',
 }));
 function goTab(tab){ document.querySelector('nav button[data-tab="'+tab+'"]').click(); }
 function computeRanking(){
+  // gols (total do ranking) = gols em partidas listadas + legacy_goals (partidas antigas não listadas).
   const map = {};
-  state.players.forEach(p => map[p.id] = { id:p.id, name:p.name, pos:p.position||'', num:p.number||'', photo:cleanPhoto(p.photo), jogos:0, gols:0, assists:0 });
+  state.players.forEach(p => map[p.id] = { id:p.id, name:p.name, pos:p.position||'', num:p.number||'', photo:cleanPhoto(p.photo), jogos:0, gols:0, assists:0, listed:0, legacy: Math.max(0, Number(p.legacy_goals)||0) });
   state.matches.forEach(m => {
     (m.scorers||[]).forEach(s => {
-      if(!map[s.playerId]) map[s.playerId] = { id:s.playerId, name:playerName(s.playerId), pos:'', num:'', photo:'', jogos:0, gols:0, assists:0 };
-      map[s.playerId].gols += Number(s.goals)||0;
+      if(!map[s.playerId]) map[s.playerId] = { id:s.playerId, name:playerName(s.playerId), pos:'', num:'', photo:'', jogos:0, gols:0, assists:0, listed:0, legacy:0 };
+      map[s.playerId].listed += Number(s.goals)||0;
       map[s.playerId].assists += Number(s.assists)||0;
       map[s.playerId].jogos += 1;
     });
   });
-  return Object.values(map).map(r => ({...r, ga: r.gols + r.assists}));
+  return Object.values(map).map(r => ({...r, gols: r.listed + r.legacy, ga: r.listed + r.legacy + r.assists}));
 }
 function renderStats(){
   const m = state.matches;
@@ -499,8 +500,8 @@ function renderRanking(){
   const el = document.getElementById('rankingTable');
   if(!state.players.length){ el.innerHTML = '<div class="empty">Nenhum jogador cadastrado ainda.</div>'; return; }
   el.innerHTML = '<table><thead><tr><th>#</th><th>Foto</th><th>Jogador</th><th>Posição</th><th class="num">Jogos*</th><th class="num">Gols</th><th class="num">Assist.</th><th class="num">G+A</th></tr></thead><tbody>'+
-    r.map((x,i)=>'<tr><td>'+(i+1)+'º</td><td>'+avatarHTML(x.photo, x.name, 'sm')+'</td><td><strong>'+esc(x.name)+'</strong>'+(x.num?' · #'+esc(x.num):'')+'</td><td>'+esc(x.pos)+'</td><td class="num">'+x.jogos+'</td><td class="num"><strong>'+x.gols+'</strong></td><td class="num"><strong>'+x.assists+'</strong></td><td class="num"><strong>'+x.ga+'</strong></td></tr>').join('')+
-    '</tbody></table><p class="muted">* Jogos contam partidas em que o jogador registrou gol ou assistência.</p>';
+    r.map((x,i)=>'<tr><td>'+(i+1)+'º</td><td>'+avatarHTML(x.photo, x.name, 'sm')+'</td><td><strong>'+esc(x.name)+'</strong>'+(x.num?' · #'+esc(x.num):'')+'</td><td>'+esc(x.pos)+'</td><td class="num">'+x.jogos+'</td><td class="num"><strong>'+x.gols+'</strong>'+(x.legacy>0?'<br><span class="muted" style="font-size:11px">'+x.listed+' em partidas + '+x.legacy+' de partidas não listadas</span>':'')+'</td><td class="num"><strong>'+x.assists+'</strong></td><td class="num"><strong>'+x.ga+'</strong></td></tr>').join('')+
+    '</tbody></table><p class="muted">* Jogos contam partidas em que o jogador registrou gol ou assistência. Gols de partidas não listadas são gols de jogos antigos que constam no ranking geral, mas sem a partida detalhada.</p>';
 }
 function renderPlayers(){
   const el = document.getElementById('playerList');
@@ -590,7 +591,7 @@ document.getElementById('importFile').addEventListener('change', async e => {
       if(!Array.isArray(d.players)||!Array.isArray(d.matches)) throw new Error('formato inválido');
       const idMap = {};
       for(const pl of d.players){
-        const { data: rows, error } = await sb.from('players').insert({ name: pl.name, position: pl.position || 'Outro', number: String(pl.number || ''), photo: cleanPhoto(pl.photo) }).select('id').single();
+        const { data: rows, error } = await sb.from('players').insert({ name: pl.name, position: pl.position || 'Outro', number: String(pl.number || ''), photo: cleanPhoto(pl.photo), legacy_goals: Math.max(0, Number(pl.legacy_goals)||0) }).select('id').single();
         if(error) throw error;
         idMap[pl.id] = rows.id;
       }
@@ -602,7 +603,7 @@ document.getElementById('importFile').addEventListener('change', async e => {
       }
       await loadData();
       alert('Dados importados para o banco compartilhado.');
-    }catch(err){ alert('Não foi possível importar: ' + err.message); }
+    }catch(err){ alert('Não foi possível importar: ' + err.message + (String(err.message||'').indexOf('legacy_goals') !== -1 ? ' Aplique primeiro a migração 003_add_legacy_goals.sql no SQL Editor do Supabase.' : '')); }
   };
   r.readAsText(f); e.target.value='';
 });
