@@ -13,8 +13,10 @@ Visual esportivo e ousado, em tema escuro.
   excluir, com filtro por tipo.
 - **Ranking** — gols, assistências e G+A calculados automaticamente a partir
   das partidas registradas.
-- **Elenco** — cadastrar jogador com nome, posição e número da camisa, editar
-  e excluir.
+- **Elenco** — cadastrar jogador com nome, posição, número da camisa e foto
+  (opcional), editar e excluir. A foto é redimensionada no navegador para no
+  máximo 256px antes de salvar; jogadores sem foto aparecem com uma silhueta.
+  A foto aparece no Elenco, no Ranking e nos destaques da página inicial.
 
 ## Como usar
 
@@ -26,7 +28,8 @@ em **Partidas**. O ranking é recalculado sozinho.
 Os dados ficam salvos apenas no navegador de quem cadastra, em
 `localStorage` (chave `mancha-negra-v1`). Eles **não sincronizam** entre
 pessoas ou aparelhos. Use o botão **Exportar dados** na página inicial para
-fazer backup em JSON, e **Importar dados** para restaurar.
+fazer backup em JSON (as fotos, já comprimidas, vão junto no arquivo), e
+**Importar dados** para restaurar.
 
 ## Rodar localmente
 
