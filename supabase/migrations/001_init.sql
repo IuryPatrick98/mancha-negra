@@ -10,8 +10,8 @@
 --   Não há senha nem e-mail digitado no site.
 -- - Todo usuário Google novo ganha um perfil PENDENTE e não lê nem edita
 --   nada até o ADMIN aprovar.
--- - ADMIN raiz: iurytanker2012@gmail.com — nasce ADMIN/APROVADO e é
---   protegido contra bloqueio, remoção e rebaixamento (trigger).
+-- - ADMINs raiz (Iury e Nicolas): nascem ADMIN/APROVADO e são
+--   protegidos contra bloqueio, remoção e rebaixamento (trigger).
 -- - USER aprovado só visualiza. Só ADMIN cria/edita/exclui jogadores,
 --   partidas e estatísticas. Tudo é imposto no banco (RLS), não só no UI.
 -- - Base começa vazia: nenhum jogador, partida ou perfil é semeado aqui.
@@ -102,8 +102,8 @@ begin
   values (
     new.id,
     lower(coalesce(new.email, '')),
-    case when lower(coalesce(new.email, '')) = 'iurytanker2012@gmail.com' then 'admin' else 'user' end,
-    case when lower(coalesce(new.email, '')) = 'iurytanker2012@gmail.com' then 'approved' else 'pending' end
+    case when lower(coalesce(new.email, '')) in ('iurytanker2012@gmail.com', 'nicolasmonteiro.nam@gmail.com') then 'admin' else 'user' end,
+    case when lower(coalesce(new.email, '')) in ('iurytanker2012@gmail.com', 'nicolasmonteiro.nam@gmail.com') then 'approved' else 'pending' end
   )
   on conflict (id) do nothing;
   return new;
@@ -122,7 +122,7 @@ language plpgsql security definer
 set search_path = public
 as $$
 begin
-  if lower(old.email) = 'iurytanker2012@gmail.com' then
+  if lower(old.email) in ('iurytanker2012@gmail.com', 'nicolasmonteiro.nam@gmail.com') then
     if tg_op = 'DELETE' then
       raise exception 'O ADMIN raiz não pode ser removido.';
     end if;
@@ -178,7 +178,7 @@ create policy "profiles_insert_own" on public.profiles
   with check (
     id = auth.uid() and (
       (role = 'user' and status = 'pending')
-      or (lower(email) = 'iurytanker2012@gmail.com' and role = 'admin' and status = 'approved')
+      or (lower(email) in ('iurytanker2012@gmail.com', 'nicolasmonteiro.nam@gmail.com') and role = 'admin' and status = 'approved')
     )
   );
 
@@ -221,5 +221,5 @@ create policy "match_stats_write_admin" on public.match_stats
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- Fim. Após aplicar, teste: entre com Google como
--- iurytanker2012@gmail.com (ADMIN aprovado) e com outra conta Google
+-- um dos ADMINs raiz (ADMIN aprovado) e com outra conta Google
 -- (deve ficar PENDENTE, sem ver dados, até ser aprovada na aba Acesso).

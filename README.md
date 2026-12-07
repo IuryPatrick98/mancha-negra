@@ -10,12 +10,12 @@ O acesso é com a conta Google, verificado pelo Supabase Auth:
 
 - Quem entra com Google pela primeira vez fica **PENDENTE** e não vê nada
   até o ADMIN aprovar.
-- **ADMIN** (`iurytanker2012@gmail.com`) cria, edita e exclui jogadores,
+- **ADMIN** (Iury e Nicolas, os ADMINs raiz) cria, edita e exclui jogadores,
   partidas, gols/assistências e fotos, e gerencia os usuários na aba
   **Acesso**: aprovar/recusar pendentes, bloquear/desbloquear, trocar o
   papel entre ADMIN e USER e remover usuários.
 - **USER** aprovado só visualiza — sem criar, editar ou excluir.
-- O ADMIN raiz é protegido contra bloqueio, remoção e rebaixamento.
+- Os ADMINs raiz são protegidos contra bloqueio, remoção e rebaixamento.
 
 > Atenção: o app Google está em modo de teste no Google Cloud — só o
 > e-mail de teste cadastrado consegue logar até o app ser publicado.
