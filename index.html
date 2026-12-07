@@ -95,10 +95,17 @@
   td strong{font-size:16px}
   tbody tr:first-child td{font-weight:600}
   .empty{border:2px dashed var(--line2);border-radius:var(--radius);padding:26px;text-align:center;color:var(--muted)}
-  .scorer{display:grid;grid-template-columns:44px 1fr 90px 110px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .scorer{display:grid;grid-template-columns:44px 1fr 90px 110px 36px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
   .scorer label{margin:0;text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;color:#fff}
   .scorer input{text-align:center;font-weight:800}
-  @media(max-width:560px){.scorer{grid-template-columns:40px 1fr 70px 90px}}
+  @media(max-width:560px){.scorer{grid-template-columns:40px 1fr 70px 90px 32px}}
+  .scorer-picker{display:grid;grid-template-columns:1fr 80px 110px auto;gap:10px;align-items:end;margin:6px 0 4px}
+  .scorer-picker label{font-size:11px}
+  .scorer-picker input{text-align:center;font-weight:800}
+  .scorer-picker .btn{white-space:nowrap}
+  @media(max-width:560px){.scorer-picker{grid-template-columns:1fr 64px 84px auto}}
+  .scorer-remove{background:none;border:1px solid var(--line2);color:var(--muted);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;line-height:1}
+  .scorer-remove:hover{color:#fff;border-color:#fff}
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
   .toolbar select{width:auto}
   footer{border-top:1px solid var(--line);padding:24px 0 32px;color:var(--muted);font-size:13px}
@@ -231,6 +238,12 @@
         <textarea id="mNotes" rows="2" placeholder="Ex.: jogo fora de casa, campo molhado..."></textarea>
         <h3>Gols e assistências por jogador</h3>
         <p class="muted" id="scorerHint">Cadastre jogadores no Elenco para registrar gols e assistências aqui.</p>
+        <div class="scorer-picker" id="scorerPicker">
+          <div><label for="scorerPlayer">Jogador</label><select id="scorerPlayer"></select></div>
+          <div><label for="scorerGoals">Gols</label><input type="number" id="scorerGoals" min="0" value="0"></div>
+          <div><label for="scorerAssists">Assistências</label><input type="number" id="scorerAssists" min="0" value="0"></div>
+          <button class="btn" type="button" id="scorerAdd">+ Adicionar</button>
+        </div>
         <div id="scorers"></div>
         <button class="btn" type="submit" id="matchSubmit">Salvar partida</button>
         <button class="btn ghost" type="button" id="matchCancel" style="display:none">Cancelar edição</button>
@@ -250,6 +263,8 @@
       <div class="toolbar">
         <label for="filterGoals" style="margin:0">Gols:</label>
         <select id="filterGoals"><option value="todos">Todos os gols</option><option value="cadastradas">Partidas cadastradas</option><option value="sem_placar">Partidas sem placar cadastrado na plataforma</option></select>
+        <label for="filterRankingYear" style="margin:0">Ano:</label>
+        <select id="filterRankingYear"><option value="todos">Todos os anos</option></select>
         <button class="btn small" data-sort="gols">Gols</button>
         <button class="btn small ghost" data-sort="assists">Assistências</button>
         <button class="btn small ghost" data-sort="ga">Gols + Assistências</button>
@@ -310,6 +325,7 @@ const LOGO_FALLBACK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABXgAAAW5CAY
 let state = { players: [], matches: [] };
 let sortMode = 'gols';
 let goalsFilter = 'todos'; // todos | cadastradas | sem_placar
+let rankingYearFilter = 'todos'; // todos | YYYY — gols legacy não têm ano: só contam em "Todos os anos"
 let editingScorers = {};
 let pendingPhoto = null;
 let profile = null;
@@ -439,11 +455,15 @@ document.querySelectorAll('nav button').forEach(b => b.addEventListener('click',
   document.getElementById(b.dataset.tab).classList.add('active');
 }));
 function goTab(tab){ document.querySelector('nav button[data-tab="'+tab+'"]').click(); }
-function computeRanking(){
+function computeRanking(year){
   // gols (total do ranking) = gols em partidas listadas + legacy_goals (partidas antigas não listadas).
+  // Com um ano específico, só entram as partidas daquele ano; legacy_goals não têm
+  // ano (não há partida/placar/data para eles), então ficam fora do filtro por ano.
+  const y = year || 'todos';
   const map = {};
-  state.players.forEach(p => map[p.id] = { id:p.id, name:p.name, pos:p.position||'', num:p.number||'', photo:cleanPhoto(p.photo), jogos:0, gols:0, assists:0, listed:0, legacy: Math.max(0, Number(p.legacy_goals)||0) });
+  state.players.forEach(p => map[p.id] = { id:p.id, name:p.name, pos:p.position||'', num:p.number||'', photo:cleanPhoto(p.photo), jogos:0, gols:0, assists:0, listed:0, legacy: y==='todos' ? Math.max(0, Number(p.legacy_goals)||0) : 0 });
   state.matches.forEach(m => {
+    if(y!=='todos' && String(m.date||'').slice(0,4)!==y) return;
     (m.scorers||[]).forEach(s => {
       if(!map[s.playerId]) map[s.playerId] = { id:s.playerId, name:playerName(s.playerId), pos:'', num:'', photo:'', jogos:0, gols:0, assists:0, listed:0, legacy:0 };
       map[s.playerId].listed += Number(s.goals)||0;
@@ -502,7 +522,16 @@ function renderRanking(){
   // cadastradas, ou so gols de partidas sem placar cadastrado (legacy_goals).
   // Os gols legacy nunca pertencem a nenhuma partida: não há partida, placar,
   // adversário ou data para eles na plataforma.
-  let r = computeRanking().map(x => {
+  // Filtro de ano: igual ao de Partidas — com um ano específico, só entram os
+  // gols/assistências das partidas daquele ano; os legacy_goals não têm ano
+  // e ficam fora (só contam em "Todos os anos").
+  const yearSel = document.getElementById('filterRankingYear');
+  const years = [...new Set(state.matches.map(m=>String(m.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b.localeCompare(a));
+  const prevYear = yearSel.value;
+  yearSel.innerHTML = '<option value="todos">Todos os anos</option>' + years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  yearSel.value = years.includes(prevYear) ? prevYear : 'todos';
+  rankingYearFilter = yearSel.value;
+  let r = computeRanking(rankingYearFilter).map(x => {
     const view = goalsFilter === 'cadastradas' ? { gols: x.listed, assists: x.assists, ga: x.listed + x.assists }
       : goalsFilter === 'sem_placar' ? { gols: x.legacy, assists: 0, ga: x.legacy }
       : { gols: x.gols, assists: x.assists, ga: x.ga };
@@ -515,12 +544,13 @@ function renderRanking(){
   document.querySelectorAll('[data-sort]').forEach(b=>b.classList.toggle('ghost', b.dataset.sort!==sortMode));
   const el = document.getElementById('rankingTable');
   if(!state.players.length){ el.innerHTML = '<div class="empty">Nenhum jogador cadastrado ainda.</div>'; return; }
-  if(!r.length){ el.innerHTML = '<div class="empty">Nenhum jogador com gols nesta origem. ' + (goalsFilter === 'sem_placar' ? 'Os gols de partidas sem placar cadastrado aparecem aqui quando houver jogadores com legacy_goals.' : 'Ajuste o filtro de gols acima.') + '</div>'; return; }
-  const note = goalsFilter === 'sem_placar'
+  if(!r.length){ el.innerHTML = '<div class="empty">Nenhum jogador com gols neste filtro. ' + (goalsFilter === 'sem_placar' && rankingYearFilter !== 'todos' ? 'Os gols de partidas sem placar cadastrado não têm ano, por isso não entram quando um ano específico é escolhido — volte para "Todos os anos" para vê-los.' : goalsFilter === 'sem_placar' ? 'Os gols de partidas sem placar cadastrado aparecem aqui quando houver jogadores com legacy_goals.' : 'Ajuste os filtros acima.') + '</div>'; return; }
+  const yearNote = rankingYearFilter !== 'todos' ? '<p class="muted">Mostrando só as partidas de <strong>'+esc(rankingYearFilter)+'</strong>. Os gols de partidas sem placar cadastrado não têm ano e não entram neste filtro — para vê-los, escolha "Todos os anos".</p>' : '';
+  const note = (goalsFilter === 'sem_placar'
     ? '<p class="muted"><strong>Partidas sem placar cadastrado na plataforma:</strong> estes gols são de partidas antigas que constam no ranking geral, mas não têm partida, placar, adversário ou data cadastrados na plataforma. Nenhum gol aqui foi atribuído a uma partida.</p>'
     : goalsFilter === 'cadastradas'
     ? '<p class="muted">Somente gols com partida registrada na plataforma (data, adversário e placar), cada um na partida correta.</p>'
-    : '';
+    : '') + yearNote;
   el.innerHTML = note + '<table><thead><tr><th>#</th><th>Foto</th><th>Jogador</th><th>Posição</th><th class="num">Jogos*</th><th class="num">Gols</th><th class="num">Assist.</th><th class="num">G+A</th></tr></thead><tbody>'+
     r.map((x,i)=>'<tr><td>'+(i+1)+'º</td><td>'+avatarHTML(x.photo, x.name, 'sm')+'</td><td><strong>'+esc(x.name)+'</strong>'+(x.num?' · #'+esc(x.num):'')+'</td><td>'+esc(x.pos)+'</td><td class="num">'+(goalsFilter === 'sem_placar' ? '—' : x.jogos)+'</td><td class="num"><strong>'+x.viewGols+'</strong>'+(goalsFilter === 'todos' && x.legacy>0?'<br><span class="muted" style="font-size:11px">'+x.listed+' em partidas + '+x.legacy+' sem placar cadastrado</span>':'')+(goalsFilter === 'sem_placar'?'<br><span class="muted" style="font-size:11px">sem partida cadastrada</span>':'')+'</td><td class="num"><strong>'+x.viewAssists+'</strong></td><td class="num"><strong>'+x.viewGa+'</strong></td></tr>').join('')+
     '</tbody></table><p class="muted">* Jogos contam partidas em que o jogador registrou gol ou assistência. Gols de partidas não listadas são gols de jogos antigos que constam no ranking geral, mas sem a partida detalhada.</p>';
@@ -532,17 +562,33 @@ function renderPlayers(){
   el.innerHTML = state.players.map(p=>'<div class="item"><div class="top"><div class="player-cell">'+avatarHTML(p.photo, p.name, '')+'<div><strong>'+esc(p.name)+'</strong>'+(p.number?' · camisa '+esc(p.number):'')+'<br><span class="muted">'+esc(p.position||'')+'</span></div></div>'+(admin?'<div><button class="btn small" onclick="editPlayer(\''+p.id+'\')">Editar</button><button class="btn small danger" onclick="deletePlayer(\''+p.id+'\')">Excluir</button></div>':'')+'</div></div>').join('');
 }
 function renderScorers(){
+  // Seletor de goleadores: escolha o jogador no dropdown, informe gols e
+  // assistências e clique em "+ Adicionar". Cada jogador adicionado aparece
+  // numa linha compacta, com opção de remover. Nada muda no salvamento:
+  // cada linha vira um match_stats da partida.
+  const hint = document.getElementById('scorerHint');
+  const picker = document.getElementById('scorerPicker');
+  const sel = document.getElementById('scorerPlayer');
   const box = document.getElementById('scorers');
-  document.getElementById('scorerHint').style.display = state.players.length ? 'none' : 'block';
-  box.innerHTML = state.players.map(p=>{
-    const cur = editingScorers[p.id] || {goals:0, assists:0};
-    return '<div class="scorer">'+avatarHTML(p.photo, p.name, 'sm')+'<label>'+esc(p.name)+(p.number?' (#'+esc(p.number)+')':'')+'</label><input type="number" min="0" value="'+cur.goals+'" data-scorer="'+p.id+'" data-field="goals" aria-label="Gols de '+esc(p.name)+'"><input type="number" min="0" value="'+cur.assists+'" data-scorer="'+p.id+'" data-field="assists" aria-label="Assistências de '+esc(p.name)+'"></div>';
-  }).join('') + (state.players.length ? '<p class="muted">Colunas: gols, assistências.</p>' : '');
+  const hasPlayers = state.players.length > 0;
+  hint.style.display = hasPlayers ? 'none' : 'block';
+  picker.style.display = hasPlayers ? '' : 'none';
+  if(!hasPlayers){ box.innerHTML = ''; sel.innerHTML = ''; return; }
+  const added = Object.keys(editingScorers).filter(id => state.players.some(p=>p.id===id));
+  const prevSel = sel.value;
+  sel.innerHTML = state.players.filter(p=>!added.includes(p.id)).map(p=>'<option value="'+p.id+'">'+esc(p.name)+(p.number?' (#'+esc(p.number)+')':'')+'</option>').join('');
+  if(sel.options.length){ sel.value = [...sel.options].some(o=>o.value===prevSel) ? prevSel : sel.options[0].value; }
+  box.innerHTML = added.map(id=>{
+    const p = state.players.find(x=>x.id===id);
+    const cur = editingScorers[id] || {goals:0, assists:0};
+    return '<div class="scorer">'+avatarHTML(p.photo, p.name, 'sm')+'<label>'+esc(p.name)+(p.number?' (#'+esc(p.number)+')':'')+'</label><input type="number" min="0" value="'+cur.goals+'" data-scorer="'+id+'" data-field="goals" aria-label="Gols de '+esc(p.name)+'"><input type="number" min="0" value="'+cur.assists+'" data-scorer="'+id+'" data-field="assists" aria-label="Assistências de '+esc(p.name)+'"><button type="button" class="scorer-remove" onclick="removeScorer(\''+id+'\')" aria-label="Remover '+esc(p.name)+'">×</button></div>';
+  }).join('') + (added.length ? '<p class="muted">Colunas: gols, assistências. Toque no × para remover o jogador da partida.</p>' : '<p class="muted">Nenhum goleador adicionado ainda — escolha um jogador acima e clique em "+ Adicionar".</p>');
   box.querySelectorAll('input[data-scorer]').forEach(inp => inp.addEventListener('input', () => {
     editingScorers[inp.dataset.scorer] = editingScorers[inp.dataset.scorer] || {goals:0, assists:0};
     editingScorers[inp.dataset.scorer][inp.dataset.field] = Math.max(0, Number(inp.value)||0);
   }));
 }
+window.removeScorer = function(id){ delete editingScorers[id]; renderScorers(); };
 function renderAll(){ renderStats(); renderMatches(); renderRanking(); renderPlayers(); renderScorers(); }
 
 window.editPlayer = function(id){ if(!isAdmin()) return; const p = state.players.find(x=>x.id===id); if(!p) return; document.getElementById('playerId').value=p.id; document.getElementById('pName').value=p.name; document.getElementById('pPos').value=p.position||'Outro'; document.getElementById('pNumber').value=p.number||''; pendingPhoto = null; document.getElementById('pPhoto').value=''; setPhotoPreview(cleanPhoto(p.photo)); document.getElementById('playerSubmit').textContent='Salvar alterações'; document.getElementById('playerCancel').style.display='inline-block'; window.scrollTo({top:0,behavior:'smooth'}); };
@@ -599,6 +645,19 @@ document.getElementById('filterType').addEventListener('change', renderMatches);
 document.getElementById('filterYear').addEventListener('change', renderMatches);
 document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { sortMode = b.dataset.sort; renderRanking(); }));
 document.getElementById('filterGoals').addEventListener('change', e => { goalsFilter = e.target.value; renderRanking(); });
+document.getElementById('filterRankingYear').addEventListener('change', e => { rankingYearFilter = e.target.value; renderRanking(); });
+document.getElementById('scorerAdd').addEventListener('click', () => {
+  const id = document.getElementById('scorerPlayer').value;
+  if(!id){ alert('Escolha um jogador no seletor.'); return; }
+  const goals = Math.max(0, Number(document.getElementById('scorerGoals').value)||0);
+  const assists = Math.max(0, Number(document.getElementById('scorerAssists').value)||0);
+  if(goals + assists === 0){ alert('Informe gols ou assistências para adicionar o jogador.'); return; }
+  editingScorers[id] = { goals, assists };
+  document.getElementById('scorerGoals').value = 0;
+  document.getElementById('scorerAssists').value = 0;
+  renderScorers();
+  document.getElementById('scorerPlayer').focus();
+});
 
 document.getElementById('exportBtn').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
