@@ -547,7 +547,7 @@ function renderRanking(){
     ? '<p class="muted">Ordenado por assistências registradas nas partidas. Não há assistências de partidas sem placar cadastrado.</p>'
     : '';
   el.innerHTML = modeNote + yearNote + '<table><thead><tr><th>#</th><th>Foto</th><th>Jogador</th><th>Posição</th><th class="num">Jogos</th><th class="num">Gols</th><th class="num">Assist.</th><th class="num">G+A</th></tr></thead><tbody>'+
-    r.map((x,i)=>'<tr><td>'+(i+1)+'º</td><td>'+avatarHTML(x.photo, x.name, 'sm')+'</td><td><strong>'+esc(x.name)+'</strong>'+(x.num?' · #'+esc(x.num):'')+'</td><td>'+esc(x.pos)+'</td><td class="num">'+(rankingMode==='jogos'?'<strong>'+x.jogos+'</strong>':x.jogos)+'</td><td class="num">'+(rankingMode==='gols'?'<strong>'+x.gols+'</strong>':x.gols)+(x.legacy>0?'<br><span class="muted" style="font-size:11px">'+x.listed+' em partidas + '+x.legacy+' sem placar cadastrado</span>':'')+'</td><td class="num">'+(rankingMode==='assists'?'<strong>'+x.assists+'</strong>':x.assists)+'</td><td class="num">'+(rankingMode==='ga'?'<strong>'+x.ga+'</strong>':x.ga)+'</td></tr>').join('')+
+    r.map((x,i)=>'<tr><td>'+(i+1)+'º</td><td>'+avatarHTML(x.photo, x.name, 'sm')+'</td><td><strong>'+esc(x.name)+'</strong>'+(x.num?' · #'+esc(x.num):'')+'</td><td>'+esc(x.pos)+'</td><td class="num">'+(rankingMode==='jogos'?'<strong>'+x.jogos+'</strong>':x.jogos)+'</td><td class="num">'+(rankingMode==='gols'?'<strong>'+x.gols+'</strong>':x.gols)+'</td><td class="num">'+(rankingMode==='assists'?'<strong>'+x.assists+'</strong>':x.assists)+'</td><td class="num">'+(rankingMode==='ga'?'<strong>'+x.ga+'</strong>':x.ga)+'</td></tr>').join('')+
     '</tbody></table>';
 }
 function renderPlayers(){
