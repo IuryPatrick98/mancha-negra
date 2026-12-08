@@ -17,8 +17,8 @@
     background-image:repeating-linear-gradient(-45deg,transparent 0 26px,rgba(255,255,255,.014) 26px 27px)}
   ::selection{background:#fff;color:#000}
   .wrap{max-width:1020px;margin:0 auto;padding:0 18px}
-  /* ---- header (estilo Lampiões: barra escura, nav em pílula central, usuário à direita) ---- */
-  header{position:sticky;top:0;z-index:50;background:#0b100d;border-bottom:1px solid #1d2922;padding:8px 0}
+  /* ---- header (preto e branco do Mancha Negra: barra preta, nav em pílula, usuário à direita) ---- */
+  header{position:sticky;top:0;z-index:50;background:#0a0a0a;border-bottom:1px solid #262626;padding:8px 0}
   .header-inner{max-width:1180px;margin:0 auto;padding:0 14px;display:flex;gap:12px;align-items:center}
   .brand{display:flex;gap:10px;align-items:center;flex:none;min-width:0}
   .brand img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
@@ -26,15 +26,15 @@
   .brand p{margin:3px 0 0;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
   /* ---- nav em pílula central ---- */
   nav{flex:1;display:flex;justify-content:center;min-width:0}
-  nav .nav-pill{display:flex;gap:2px;background:rgba(255,255,255,.05);border:1px solid #223129;border-radius:999px;padding:3px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  nav .nav-pill{display:flex;gap:2px;background:rgba(255,255,255,.05);border:1px solid #2b2b2b;border-radius:999px;padding:3px;overflow-x:auto;scrollbar-width:none;max-width:100%}
   nav .nav-pill::-webkit-scrollbar{display:none}
   nav button{background:transparent;color:#b9bcbf;border:none;border-radius:999px;padding:7px 11px;cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;transition:all .15s ease;white-space:nowrap;flex:none}
   nav button:hover{color:#fff}
-  nav button.active{background:#c8a24a;color:#111;border-color:#c8a24a}
+  nav button.active{background:#fff;color:#000;border-color:#fff}
   /* ---- usuário à direita ---- */
   .header-user{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;min-width:0}
   .userbar .who{max-width:170px;overflow:hidden;text-overflow:ellipsis}
-  .header-login{display:inline-flex;align-items:center;gap:8px;background:#c8a24a;color:#111;border:2px solid #c8a24a;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  .header-login{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#000;border:2px solid #fff;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
   .header-login:hover{background:transparent;color:#fff}
   @media(max-width:900px){
     .header-inner{flex-wrap:wrap;gap:10px}
@@ -342,6 +342,7 @@
 
     <section id="elenco">
       <h2>Elenco</h2>
+      <input type="search" id="playerSearch" placeholder="Pesquisar jogador pelo nome..." aria-label="Pesquisar jogador pelo nome" autocomplete="off" style="width:100%;max-width:420px;margin-bottom:14px">
       <form id="playerForm">
         <input type="hidden" id="playerId">
         <div class="row">
@@ -421,6 +422,7 @@ let rankingMode = 'gols'; // gols | assists | jogos | ga — 4 rankings dentro d
 let rankingExpanded = false; // lista recolhida: só do 4º ao 10º; expandida: ranking completo
 let expandedYears = new Set(); // anos de Partidas começam todos recolhidos; clique expande um ano
 let rankingYearFilter = 'todos'; // todos | YYYY — gols legacy não têm ano: só contam em "Todos os anos"
+let playerSearchTerm = ''; // pesquisa do Elenco por nome (filtro ao digitar)
 let editingScorers = {};
 let pendingPhoto = null;
 let profile = null;
@@ -518,6 +520,17 @@ async function enterPublic(){
   applyRoleUI();
   showScreen('app');
 }
+// Nome exibido no cabeçalho: nome do perfil (Meu Perfil / conta Google);
+// sem nome, usa a parte do e-mail antes do @. O e-mail completo fica no tooltip.
+function displayUserName(){
+  if(profile && profile.name && profile.name.trim()) return profile.name.trim();
+  const email = (currentUser && currentUser.email) || '';
+  return email ? email.split('@')[0] : '';
+}
+function updateHeaderUser(){
+  const el = document.getElementById('userEmail');
+  if(el){ el.textContent = displayUserName(); el.title = (currentUser && currentUser.email) || ''; }
+}
 async function enterApp(user){
   currentUser = user;
   const res = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -539,7 +552,7 @@ async function enterApp(user){
     const upd = await sb.from('profiles').update({ name: metaName }).eq('id', user.id);
     if(!upd.error) profile.name = metaName;
   }
-  document.getElementById('userEmail').textContent = currentUser.email || '';
+  document.getElementById('userEmail').textContent = displayUserName();
   document.getElementById('userEmail').title = currentUser.email || '';
   document.getElementById('userRole').textContent = profile.role === 'admin' ? 'ADMIN' : 'USER';
   document.getElementById('userBar').style.display = 'flex';
@@ -647,6 +660,7 @@ async function saveProfile(e){
     return;
   }
   profile.name = name; profile.phone = phone;
+  updateHeaderUser();
   msg.textContent = 'Perfil salvo.';
 }
 async function changePassword(e){
@@ -808,7 +822,12 @@ function renderPlayers(){
   const el = document.getElementById('playerList');
   if(!state.players.length){ el.innerHTML = '<div class="empty">Elenco vazio.' + (isAdmin() ? ' Cadastre o primeiro jogador acima.' : '') + '</div>'; return; }
   const admin = isAdmin();
-  el.innerHTML = state.players.map(p=>'<div class="item"><div class="top"><div class="player-cell">'+avatarHTML(p.photo, p.name, '')+'<div><strong>'+esc(p.name)+'</strong>'+(p.number?' · camisa '+esc(p.number):'')+'<br><span class="muted">'+esc(p.position||'')+'</span></div></div>'+(admin?'<div><button class="btn small" onclick="editPlayer(\''+p.id+'\')">Editar</button><button class="btn small danger" onclick="deletePlayer(\''+p.id+'\')">Excluir</button></div>':'')+'</div></div>').join('');
+  // Pesquisa por nome: ignora acentos e maiúsculas/minúsculas.
+  const norm = s => (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = norm(playerSearchTerm);
+  const list = q ? state.players.filter(p => norm(p.name).includes(q)) : state.players;
+  if(!list.length){ el.innerHTML = '<div class="empty">Nenhum jogador encontrado para "' + esc(playerSearchTerm) + '".</div>'; return; }
+  el.innerHTML = list.map(p=>'<div class="item"><div class="top"><div class="player-cell">'+avatarHTML(p.photo, p.name, '')+'<div><strong>'+esc(p.name)+'</strong>'+(p.number?' · camisa '+esc(p.number):'')+'<br><span class="muted">'+esc(p.position||'')+'</span></div></div>'+(admin?'<div><button class="btn small" onclick="editPlayer(\''+p.id+'\')">Editar</button><button class="btn small danger" onclick="deletePlayer(\''+p.id+'\')">Excluir</button></div>':'')+'</div></div>').join('');
 }
 function renderScorers(){
   // Seletor de goleadores: escolha o jogador no dropdown, informe gols e
@@ -894,6 +913,7 @@ document.getElementById('filterType').addEventListener('change', renderMatches);
 document.getElementById('filterYear').addEventListener('change', renderMatches);
 document.querySelectorAll('[data-rank]').forEach(b => b.addEventListener('click', () => { rankingMode = b.dataset.rank; rankingExpanded = false; renderRanking(); }));
 document.getElementById('filterRankingYear').addEventListener('change', e => { rankingYearFilter = e.target.value; rankingExpanded = false; renderRanking(); });
+document.getElementById('playerSearch').addEventListener('input', e => { playerSearchTerm = e.target.value; renderPlayers(); });
 document.getElementById('scorerAdd').addEventListener('click', () => {
   const id = document.getElementById('scorerPlayer').value;
   if(!id){ alert('Escolha um jogador no seletor.'); return; }
