@@ -50,6 +50,11 @@
   h2{font-size:clamp(28px,5vw,40px);font-weight:900;margin:4px 0 18px;text-transform:uppercase;letter-spacing:2px;line-height:1.05}
   h3{margin:28px 0 12px;font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}
   .year-head{margin:26px 0 12px;padding:10px 14px;background:#fff;color:#000;border-radius:12px;font-size:22px;font-weight:900;letter-spacing:2px}
+  button.year-head{display:flex;justify-content:space-between;align-items:center;width:100%;cursor:pointer;text-align:left;font-family:inherit;border:none}
+  button.year-head:hover{background:#e8e8e8}
+  .year-head .year-summary{font-size:14px;font-weight:700;letter-spacing:0;color:var(--muted)}
+  .year-head .year-chevron{font-size:20px;font-weight:900}
+  .year-group{margin-bottom:4px}
   /* ---- hero ---- */
   .hero{background:linear-gradient(135deg,#1e1e22 0%,#000 70%);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,36px);margin-bottom:22px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
   .hero-kicker{margin:0 0 10px;color:var(--grey);font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
@@ -238,22 +243,25 @@
           <div class="auth-links" id="authLinksSignup" style="display:none">Já tem conta? <button type="button" id="authToLogin">Entrar</button></div>
         </div>
         <p class="muted" style="margin-top:16px"><a href="/privacidade.html" target="_blank" rel="noopener" style="color:#fff">Política de Privacidade</a></p>
+        <p style="margin-top:12px"><button class="btn ghost" id="loginBackBtn" type="button">Voltar ao site sem entrar</button></p>
       </div>
     </section>
     <section id="pendingSection" class="auth-screen" style="display:none">
       <div class="hero">
         <p class="hero-kicker">Acesso pendente</p>
         <h2 class="hero-title">Aguardando<br>aprovação</h2>
-        <p class="hero-sub">Sua conta foi criada e está pendente. O ADMIN precisa aprovar seu acesso na aba Acesso antes de você ver o histórico do time.</p>
-        <button class="btn" id="pendingLogoutBtn" type="button">Sair</button>
+        <p class="hero-sub">Sua conta foi criada e está pendente. O ADMIN precisa aprovar seu acesso antes de você votar ou gerenciar o time. Enquanto isso, você pode ver o site público normalmente.</p>
+        <button class="btn" id="pendingPublicBtn" type="button">Ver o site público</button>
+        <button class="btn ghost" id="pendingLogoutBtn" type="button">Sair</button>
       </div>
     </section>
     <section id="blockedSection" class="auth-screen" style="display:none">
       <div class="hero">
         <p class="hero-kicker">Acesso bloqueado</p>
         <h2 class="hero-title">Conta<br>bloqueada</h2>
-        <p class="hero-sub">Seu acesso foi bloqueado pelo administrador. Fale com o ADMIN do time se achar que foi um engano.</p>
-        <button class="btn" id="blockedLogoutBtn" type="button">Sair</button>
+        <p class="hero-sub">Seu acesso foi bloqueado pelo administrador. Fale com o ADMIN do time se achar que foi um engano. Você pode continuar vendo o site público.</p>
+        <button class="btn" id="blockedPublicBtn" type="button">Ver o site público</button>
+        <button class="btn ghost" id="blockedLogoutBtn" type="button">Sair</button>
       </div>
     </section>
 <section id="inicio" class="active">
@@ -262,7 +270,7 @@
         <h2 class="hero-title">Toda a história<br>em um só lugar</h2>
         <p class="hero-sub">Amistosos, torneios, artilharia e assistências. Registre as partidas e o ranking se monta sozinho.</p>
       </div>
-      <p class="muted" id="viewerNote" style="display:none">Você entrou como USER: pode visualizar o histórico, mas não pode criar, editar ou excluir.</p>
+      <p class="muted" id="viewerNote" style="display:none"></p>
       <div class="grid" id="stats"></div>
       <h3>Destaques</h3>
       <div class="highlight" id="highlights"></div>
@@ -363,7 +371,7 @@
   
     <section id="acesso">
       <h2>Acesso</h2>
-      <p class="muted">Só o ADMIN vê esta aba. Aprove novos logins, bloqueie, troque o papel ou remova usuários. Quem está pendente não vê nem edita nada até ser aprovado.</p>
+      <p class="muted">Só o ADMIN vê esta aba. Aprove novos logins, bloqueie, troque o papel ou remova usuários. Quem está pendente pode ver o site público, mas não vota nem gerencia nada até ser aprovado.</p>
       <p class="muted">Login liberado para qualquer conta — Google ou e-mail e senha — quem entra pela primeira vez fica pendente até o ADMIN aprovar.</p>
       <div id="userList"></div>
     </section>
@@ -398,7 +406,7 @@
 </main>
 
 <footer>
-  <div class="wrap"><strong style="color:#fff">MANCHA NEGRA</strong> — histórico do time.<div class="fine">Dados salvos no banco compartilhado do Supabase — sincronizam entre pessoas e aparelhos. Acesso com login verificado (Google ou e-mail e senha); contas novas ficam pendentes até o ADMIN aprovar. Faça backup com “Exportar dados” na página inicial.</div></div>
+  <div class="wrap"><strong style="color:#fff">MANCHA NEGRA</strong> — histórico do time.<div class="fine">Dados salvos no banco compartilhado do Supabase — sincronizam entre pessoas e aparelhos. O site é público para visualização; o login (Google ou e-mail e senha) é necessário para votar (em breve) e para gerenciar o time (ADMIN). Contas novas ficam pendentes até o ADMIN aprovar. Faça backup com “Exportar dados” na página inicial.</div></div>
 </footer>
 
 
@@ -411,6 +419,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let state = { players: [], matches: [] };
 let rankingMode = 'gols'; // gols | assists | jogos | ga — 4 rankings dentro da aba Ranking
 let rankingExpanded = false; // lista recolhida: só do 4º ao 10º; expandida: ranking completo
+let expandedYears = new Set(); // anos de Partidas começam todos recolhidos; clique expande um ano
 let rankingYearFilter = 'todos'; // todos | YYYY — gols legacy não têm ano: só contam em "Todos os anos"
 let editingScorers = {};
 let pendingPhoto = null;
@@ -479,13 +488,35 @@ function showScreen(name){
 }
 function applyRoleUI(){
   const admin = isAdmin();
+  const loggedIn = !!currentUser;
   document.getElementById('acessoTab').style.display = admin ? '' : 'none';
+  document.querySelector('button[data-tab="perfil"]').style.display = loggedIn ? '' : 'none';
   document.getElementById('playerForm').style.display = admin ? '' : 'none';
   document.getElementById('matchForm').style.display = admin ? '' : 'none';
+  document.getElementById('exportBtn').style.display = admin ? '' : 'none';
   document.getElementById('importBtn').style.display = admin ? '' : 'none';
   document.getElementById('clearBtn').style.display = admin ? '' : 'none';
   const note = document.getElementById('viewerNote');
-  if(note) note.style.display = admin ? 'none' : 'block';
+  if(note){
+    if(admin){ note.style.display = 'none'; }
+    else if(loggedIn){
+      note.textContent = 'Você entrou como USER: pode visualizar o histórico, mas não pode criar, editar ou excluir.';
+      note.style.display = 'block';
+    } else {
+      note.textContent = 'Você está vendo o site sem entrar — só visualização. Use o botão Entrar no topo para acessar sua conta.';
+      note.style.display = 'block';
+    }
+  }
+}
+// Site público: carrega os dados e mostra o app mesmo sem sessão.
+// Exige a migração 005_public_read.sql aplicada no Supabase; sem ela,
+// a leitura anônima é bloqueada pelo RLS e o site aparece vazio.
+async function enterPublic(){
+  document.getElementById('userBar').style.display = 'none';
+  document.getElementById('headerLoginBtn').style.display = '';
+  await loadData();
+  applyRoleUI();
+  showScreen('app');
 }
 async function enterApp(user){
   currentUser = user;
@@ -639,7 +670,7 @@ async function changePassword(e){
   document.getElementById('confirmPassword').value = '';
   msg.textContent = 'Senha alterada com sucesso.';
 }
-async function logout(){ await sb.auth.signOut(); profile = null; currentUser = null; document.getElementById('userBar').style.display = 'none'; document.getElementById('headerLoginBtn').style.display = ''; showScreen('login'); }
+async function logout(){ await sb.auth.signOut(); profile = null; currentUser = null; await enterPublic(); }
 
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
@@ -676,7 +707,7 @@ function renderStats(){
   const top = (key,label) => { const s=[...r].filter(x=>x[key]>0).sort((a,b)=>b[key]-a[key]); return s.length ? '<div class="card dark"><div class="hl-player">'+avatarHTML(s[0].photo, s[0].name, 'lg')+'<div><div class="num" style="font-size:30px">'+s[0][key]+'</div><div class="label">'+label+'</div><div style="font-weight:800">'+esc(s[0].name)+'</div></div></div></div>' : ''; };
   document.getElementById('highlights').innerHTML = top('gols','gols — artilharia') + top('assists','assistências') + top('ga','G+A');
   const recent = [...m].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
-  document.getElementById('recent').innerHTML = recent.length ? recent.map(matchCard).join('') : '<div class="empty">Nenhuma partida registrada ainda. Cadastre a primeira na aba Partidas.</div>';
+  document.getElementById('recent').innerHTML = recent.length ? recent.map(matchCard).join('') : '<div class="empty">Nenhuma partida registrada ainda.' + (isAdmin() ? ' Cadastre a primeira na aba Partidas.' : '') + '</div>';
 }
 function matchCard(m){
   const badge = m.type==='torneio' ? '<span class="badge">Torneio</span>' : '<span class="badge light">Amistoso</span>';
@@ -696,7 +727,7 @@ function renderMatches(){
   if(f!=='todos') list = list.filter(m=>m.type===f);
   if(fy!=='todos') list = list.filter(m=>String(m.date||'').slice(0,4)===fy);
   const el = document.getElementById('matchList');
-  if(!list.length){ el.innerHTML = '<div class="empty">Nenhuma partida neste filtro. Cadastre uma partida acima.</div>'; return; }
+  if(!list.length){ el.innerHTML = '<div class="empty">Nenhuma partida neste filtro.' + (isAdmin() ? ' Cadastre uma partida acima.' : '') + '</div>'; return; }
   const admin = isAdmin();
   const card = m => {
     const scorers = (m.scorers||[]).filter(s=>(Number(s.goals)||0)+(Number(s.assists)||0)>0);
@@ -705,10 +736,21 @@ function renderMatches(){
     return '<div class="item"><div class="top"><div><strong>'+fmtDate(m.date)+'</strong> '+(m.type==='torneio'?'<span class="badge">Torneio</span>':'<span class="badge light">Amistoso</span>')+(m.type==='torneio'&&m.tournament?' · '+esc(m.tournament):'')+'<br><span class="muted">Mancha Negra x '+esc(m.opponent)+'</span></div><div class="score">'+Number(m.gf)+' x '+Number(m.ga)+'</div></div>'+det+(m.notes?'<p class="muted">'+esc(m.notes)+'</p>':'')+actions+'</div>';
   };
   // Agrupa as partidas por ano, do mais recente ao mais antigo.
+  // Todos os anos começam recolhidos; clicar na faixa do ano expande/recolhe.
   const groups = {};
   list.forEach(m=>{ const y = String(m.date||'').slice(0,4) || 'Sem ano'; (groups[y] = groups[y] || []).push(m); });
   const orderedYears = Object.keys(groups).sort((a,b)=>b.localeCompare(a));
-  el.innerHTML = orderedYears.map(y=>'<h3 class="year-head">'+esc(y)+'</h3>'+groups[y].map(card).join('')).join('');
+  el.innerHTML = orderedYears.map(y=>{
+    const ms = groups[y];
+    const w = ms.filter(m=>m.gf>m.ga).length, d = ms.filter(m=>m.gf===m.ga).length, l = ms.filter(m=>m.gf<m.ga).length;
+    const open = expandedYears.has(y);
+    return '<div class="year-group"><button type="button" class="year-head" data-year="'+esc(y)+'" aria-expanded="'+open+'"><span>'+esc(y)+' <span class="year-summary">— '+ms.length+' partidas · '+w+'V · '+d+'E · '+l+'D</span></span><span class="year-chevron" aria-hidden="true">'+(open?'▾':'▸')+'</span></button>' + (open ? '<div class="year-body">'+ms.map(card).join('')+'</div>' : '') + '</div>';
+  }).join('');
+  el.querySelectorAll('.year-head').forEach(b => b.addEventListener('click', () => {
+    const y = b.dataset.year;
+    if(expandedYears.has(y)) expandedYears.delete(y); else expandedYears.add(y);
+    renderMatches();
+  }));
 }
 function renderRanking(){
   // 4 rankings dentro da aba Ranking: Por Gols, Por Assistências,
@@ -764,7 +806,7 @@ function renderRanking(){
 }
 function renderPlayers(){
   const el = document.getElementById('playerList');
-  if(!state.players.length){ el.innerHTML = '<div class="empty">Elenco vazio. Cadastre o primeiro jogador acima.</div>'; return; }
+  if(!state.players.length){ el.innerHTML = '<div class="empty">Elenco vazio.' + (isAdmin() ? ' Cadastre o primeiro jogador acima.' : '') + '</div>'; return; }
   const admin = isAdmin();
   el.innerHTML = state.players.map(p=>'<div class="item"><div class="top"><div class="player-cell">'+avatarHTML(p.photo, p.name, '')+'<div><strong>'+esc(p.name)+'</strong>'+(p.number?' · camisa '+esc(p.number):'')+'<br><span class="muted">'+esc(p.position||'')+'</span></div></div>'+(admin?'<div><button class="btn small" onclick="editPlayer(\''+p.id+'\')">Editar</button><button class="btn small danger" onclick="deletePlayer(\''+p.id+'\')">Excluir</button></div>':'')+'</div></div>').join('');
 }
@@ -953,6 +995,9 @@ window.changeUserRole = async function(id, role){
 };
 
 document.getElementById('loginBtn').addEventListener('click', loginWithGoogle);
+document.getElementById('loginBackBtn').addEventListener('click', () => enterPublic());
+document.getElementById('pendingPublicBtn').addEventListener('click', () => enterPublic());
+document.getElementById('blockedPublicBtn').addEventListener('click', () => enterPublic());
 document.getElementById('headerLoginBtn').addEventListener('click', () => { showScreen('login'); window.scrollTo({top: 0}); });
 document.getElementById('logoutBtn').addEventListener('click', logout);
 document.getElementById('pendingLogoutBtn').addEventListener('click', logout);
@@ -968,12 +1013,12 @@ document.getElementById('mDate').value = new Date().toISOString().slice(0,10);
 renderAll();
 sb.auth.onAuthStateChange(async (event, session) => {
   if(event === 'SIGNED_IN' && session && session.user){ await enterApp(session.user); }
-  if(event === 'SIGNED_OUT'){ profile = null; currentUser = null; document.getElementById('userBar').style.display = 'none'; document.getElementById('headerLoginBtn').style.display = ''; showScreen('login'); }
+  if(event === 'SIGNED_OUT'){ profile = null; currentUser = null; enterPublic(); }
 });
 (async () => {
   const { data } = await sb.auth.getSession();
   if(data && data.session && data.session.user){ await enterApp(data.session.user); }
-  else showScreen('login');
+  else await enterPublic();
 })();
 </script>
 
