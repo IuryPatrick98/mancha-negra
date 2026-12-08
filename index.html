@@ -18,21 +18,22 @@
   ::selection{background:#fff;color:#000}
   .wrap{max-width:1020px;margin:0 auto;padding:0 18px}
   /* ---- header (estilo Lampiões: barra escura, nav em pílula central, usuário à direita) ---- */
-  header{position:sticky;top:0;z-index:50;background:#0b100d;border-bottom:1px solid #1d2922;padding:10px 0}
-  .header-inner{max-width:1180px;margin:0 auto;padding:0 18px;display:flex;gap:16px;align-items:center}
-  .brand{display:flex;gap:12px;align-items:center;flex:none;min-width:0}
-  .brand img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:12px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-  .brand h1{margin:0;font-size:20px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;line-height:1;white-space:nowrap}
-  .brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap}
+  header{position:sticky;top:0;z-index:50;background:#0b100d;border-bottom:1px solid #1d2922;padding:8px 0}
+  .header-inner{max-width:1180px;margin:0 auto;padding:0 14px;display:flex;gap:12px;align-items:center}
+  .brand{display:flex;gap:10px;align-items:center;flex:none;min-width:0}
+  .brand img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  .brand h1{margin:0;font-size:17px;font-weight:900;letter-spacing:2px;text-transform:uppercase;line-height:1;white-space:nowrap}
+  .brand p{margin:3px 0 0;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
   /* ---- nav em pílula central ---- */
   nav{flex:1;display:flex;justify-content:center;min-width:0}
-  nav .nav-pill{display:flex;gap:4px;background:rgba(255,255,255,.05);border:1px solid #223129;border-radius:999px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  nav .nav-pill{display:flex;gap:2px;background:rgba(255,255,255,.05);border:1px solid #223129;border-radius:999px;padding:3px;overflow-x:auto;scrollbar-width:none;max-width:100%}
   nav .nav-pill::-webkit-scrollbar{display:none}
-  nav button{background:transparent;color:#b9bcbf;border:none;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;transition:all .15s ease;white-space:nowrap;flex:none}
+  nav button{background:transparent;color:#b9bcbf;border:none;border-radius:999px;padding:7px 11px;cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;transition:all .15s ease;white-space:nowrap;flex:none}
   nav button:hover{color:#fff}
   nav button.active{background:#c8a24a;color:#111;border-color:#c8a24a}
   /* ---- usuário à direita ---- */
-  .header-user{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+  .header-user{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;min-width:0}
+  .userbar .who{max-width:170px;overflow:hidden;text-overflow:ellipsis}
   .header-login{display:inline-flex;align-items:center;gap:8px;background:#c8a24a;color:#111;border:2px solid #c8a24a;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
   .header-login:hover{background:transparent;color:#fff}
   @media(max-width:900px){
@@ -157,6 +158,20 @@
   .google-btn svg{width:20px;height:20px;flex:none}
   .userbar{display:none;gap:10px;align-items:center;margin:0;padding:0;border:none;background:transparent;font-size:14px}
   .userbar .who{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  /* ---- login com e-mail e senha ---- */
+  .auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin:22px 0 4px}
+  .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line2)}
+  .auth-form{margin-top:6px;text-align:left}
+  .auth-form label{display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:1.2px;margin:14px 0 6px;color:var(--grey)}
+  .auth-form input{width:100%;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:#000;color:#fff;font-size:15px;font-family:inherit}
+  .auth-form input:focus{outline:2px solid #c8a24a;border-color:#c8a24a}
+  .auth-form .btn{width:100%}
+  .auth-msg{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px}
+  .auth-msg.ok{display:block;background:#12351f;color:#b6f0c9;border:1px solid #2c6b42}
+  .auth-msg.err{display:block;background:#3a1414;color:#ffc9c9;border:1px solid #7a2b2b}
+  .auth-links{margin-top:14px;font-size:14px;color:var(--grey);text-align:center}
+  .auth-links button{background:none;border:none;color:#fff;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
+  .auth-links button:hover{color:#c8a24a}
   .logout-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;background:transparent;color:#fff;border:1.5px solid var(--line2);border-radius:12px;cursor:pointer;transition:all .15s ease}
   .logout-btn:hover{border-color:#fff;background:rgba(255,255,255,.08)}
   .logout-btn svg{width:18px;height:18px}
@@ -188,12 +203,13 @@
         <button data-tab="partidas">Partidas</button>
         <button data-tab="ranking">Ranking</button>
         <button data-tab="elenco">Elenco</button>
+        <button data-tab="perfil">Meu Perfil</button>
         <button data-tab="acesso" id="acessoTab" style="display:none">Acesso</button>
       </div>
     </nav>
     <div class="header-user">
-      <div class="userbar" id="userBar"><span class="who" id="userEmail"></span><span class="role-badge" id="userRole"></span><span class="muted" id="userStatus"></span><button class="logout-btn" id="logoutBtn" type="button" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></div>
-      <button class="header-login" id="headerLoginBtn" type="button">Entrar com Google</button>
+      <div class="userbar" id="userBar"><span class="who" id="userEmail"></span><span class="role-badge" id="userRole"></span><button class="logout-btn" id="logoutBtn" type="button" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></div>
+      <button class="header-login" id="headerLoginBtn" type="button">Entrar</button>
     </div>
   </div>
 </header>
@@ -203,9 +219,24 @@
     <section id="loginSection" class="auth-screen">
       <div class="hero">
         <p class="hero-kicker">Mancha Negra — Histórico do time</p>
-        <h2 class="hero-title">Entre com<br>o Google</h2>
-        <p class="hero-sub">O acesso é com a conta Google, verificado pelo Supabase. Quem entra pela primeira vez fica pendente até o ADMIN aprovar.</p>
+        <h2 class="hero-title">Entrar no<br>Mancha Negra</h2>
+        <p class="hero-sub">Entre com a conta Google ou com e-mail e senha. Quem entra pela primeira vez fica pendente até o ADMIN aprovar.</p>
         <button class="google-btn" id="loginBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Entrar com Google</button>
+        <div class="auth-divider">ou com e-mail e senha</div>
+        <div class="auth-form">
+          <div id="authNameField" style="display:none">
+            <label for="authName">Nome</label>
+            <input type="text" id="authName" autocomplete="name" placeholder="Seu nome">
+          </div>
+          <label for="authEmail">E-mail</label>
+          <input type="email" id="authEmail" autocomplete="email" placeholder="voce@email.com">
+          <label for="authPassword">Senha</label>
+          <input type="password" id="authPassword" autocomplete="current-password" placeholder="Sua senha">
+          <button class="btn" id="authSubmitBtn" type="button">Entrar</button>
+          <div class="auth-msg" id="authMsg"></div>
+          <div class="auth-links" id="authLinksLogin">Não tem conta? <button type="button" id="authToSignup">Criar conta</button><br><button type="button" id="authForgot">Esqueci minha senha</button></div>
+          <div class="auth-links" id="authLinksSignup" style="display:none">Já tem conta? <button type="button" id="authToLogin">Entrar</button></div>
+        </div>
         <p class="muted" style="margin-top:16px"><a href="/privacidade.html" target="_blank" rel="noopener" style="color:#fff">Política de Privacidade</a></p>
       </div>
     </section>
@@ -333,14 +364,41 @@
     <section id="acesso">
       <h2>Acesso</h2>
       <p class="muted">Só o ADMIN vê esta aba. Aprove novos logins, bloqueie, troque o papel ou remova usuários. Quem está pendente não vê nem edita nada até ser aprovado.</p>
-      <p class="muted">Login com Google liberado para qualquer conta — quem entra pela primeira vez fica pendente até o ADMIN aprovar.</p>
+      <p class="muted">Login liberado para qualquer conta — Google ou e-mail e senha — quem entra pela primeira vez fica pendente até o ADMIN aprovar.</p>
       <div id="userList"></div>
+    </section>
+
+    <section id="perfil">
+      <h2>Meu Perfil</h2>
+      <p class="muted">Seus dados de acesso. O e-mail é o da sua conta e não pode ser alterado aqui.</p>
+      <form id="profileForm">
+        <label for="profileEmail">E-mail</label>
+        <input type="email" id="profileEmail" readonly style="opacity:.6" autocomplete="email">
+        <label for="profileName">Nome</label>
+        <input type="text" id="profileName" autocomplete="name" placeholder="Seu nome">
+        <label for="profilePhone">Telefone</label>
+        <input type="tel" id="profilePhone" autocomplete="tel" placeholder="(00) 00000-0000">
+        <button class="btn" type="submit">Salvar perfil</button>
+        <p class="muted" id="profileMsg" style="margin-top:12px"></p>
+      </form>
+      <form id="passwordForm">
+        <h3 style="margin-top:0">Mudar senha</h3>
+        <p class="muted">Se a sua conta foi criada só com o Google, você ainda não tem senha: deixe "Senha atual" em branco para definir a sua primeira senha.</p>
+        <label for="currentPassword">Senha atual</label>
+        <input type="password" id="currentPassword" autocomplete="current-password" placeholder="Sua senha atual (deixe em branco se não tiver)">
+        <label for="newPassword">Nova senha</label>
+        <input type="password" id="newPassword" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+        <label for="confirmPassword">Confirmar nova senha</label>
+        <input type="password" id="confirmPassword" autocomplete="new-password" placeholder="Repita a nova senha">
+        <button class="btn" type="submit">Mudar senha</button>
+        <p class="muted" id="passwordMsg" style="margin-top:12px"></p>
+      </form>
     </section>
   </div>
 </main>
 
 <footer>
-  <div class="wrap"><strong style="color:#fff">MANCHA NEGRA</strong> — histórico do time.<div class="fine">Dados salvos no banco compartilhado do Supabase — sincronizam entre pessoas e aparelhos. Acesso com login Google verificado; contas novas ficam pendentes até o ADMIN aprovar. Faça backup com “Exportar dados” na página inicial.</div></div>
+  <div class="wrap"><strong style="color:#fff">MANCHA NEGRA</strong> — histórico do time.<div class="fine">Dados salvos no banco compartilhado do Supabase — sincronizam entre pessoas e aparelhos. Acesso com login verificado (Google ou e-mail e senha); contas novas ficam pendentes até o ADMIN aprovar. Faça backup com “Exportar dados” na página inicial.</div></div>
 </footer>
 
 
@@ -406,7 +464,7 @@ function showScreen(name){
   const pend = document.getElementById('pendingSection');
   const block = document.getElementById('blockedSection');
   const nav = document.querySelector('nav');
-  const appSections = ['inicio','partidas','ranking','elenco','acesso'];
+  const appSections = ['inicio','partidas','ranking','elenco','acesso','perfil'];
   login.style.display = name === 'login' ? 'block' : 'none';
   pend.style.display = name === 'pending' ? 'block' : 'none';
   block.style.display = name === 'blocked' ? 'block' : 'none';
@@ -444,11 +502,18 @@ async function enterApp(user){
     data = r2.data;
   }
   profile = data;
+  // Nome da conta Google (quando existir) preenche o perfil, se ainda estiver vazio.
+  const metaName = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
+  if(!profile.name && metaName){
+    const upd = await sb.from('profiles').update({ name: metaName }).eq('id', user.id);
+    if(!upd.error) profile.name = metaName;
+  }
   document.getElementById('userEmail').textContent = currentUser.email || '';
+  document.getElementById('userEmail').title = currentUser.email || '';
   document.getElementById('userRole').textContent = profile.role === 'admin' ? 'ADMIN' : 'USER';
-  document.getElementById('userStatus').textContent = profile.status === 'approved' ? 'aprovado' : profile.status;
   document.getElementById('userBar').style.display = 'flex';
   document.getElementById('headerLoginBtn').style.display = 'none';
+  renderProfile();
   if(profile.status === 'pending'){ showScreen('pending'); return; }
   if(profile.status === 'blocked'){ showScreen('blocked'); return; }
   await loadData();
@@ -473,6 +538,106 @@ async function loadData(){
 async function loginWithGoogle(){
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
   if(error) alert('Não foi possível iniciar o login com Google: ' + error.message);
+}
+// ---- login com e-mail e senha ----
+let authMode = 'login'; // 'login' | 'signup'
+function authMsg(text, kind){
+  const el = document.getElementById('authMsg');
+  el.textContent = text;
+  el.className = 'auth-msg ' + (kind || 'err');
+}
+function setAuthMode(mode){
+  authMode = mode;
+  const signup = mode === 'signup';
+  document.getElementById('authNameField').style.display = signup ? '' : 'none';
+  document.getElementById('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+  document.getElementById('authSubmitBtn').textContent = signup ? 'Criar conta' : 'Entrar';
+  document.getElementById('authLinksLogin').style.display = signup ? 'none' : '';
+  document.getElementById('authLinksSignup').style.display = signup ? '' : 'none';
+  authMsg('', '');
+  document.getElementById('authMsg').className = 'auth-msg';
+}
+function friendlyAuthError(err){
+  const m = (err && err.message) || '';
+  if(/email.*confirm|confirmation|not confirmed/i.test(m)) return 'Confirme seu e-mail antes de entrar: enviamos um link de confirmação para ele.';
+  if(/invalid login|invalid credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  if(/user already registered|already registered/i.test(m)) return 'Já existe uma conta com esse e-mail. Tente entrar ou use "Esqueci minha senha".';
+  if(/password.*at least|password should/i.test(m)) return 'A senha precisa ter no mínimo 6 caracteres.';
+  if(/email logins are disabled|email.*disabled/i.test(m)) return 'O login por e-mail ainda não está habilitado no Supabase. Peça ao ADMIN para habilitar Authentication > Providers > Email.';
+  if(/invalid email/i.test(m)) return 'Digite um e-mail válido.';
+  return m || 'Não foi possível completar. Tente de novo.';
+}
+async function submitEmailAuth(){
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  const password = document.getElementById('authPassword').value;
+  const name = document.getElementById('authName').value.trim();
+  if(!email || !password){ authMsg('Digite o e-mail e a senha.'); return; }
+  const btn = document.getElementById('authSubmitBtn');
+  btn.disabled = true;
+  try{
+    if(authMode === 'signup'){
+      if(password.length < 6){ authMsg('A senha precisa ter no mínimo 6 caracteres.'); return; }
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: window.location.origin } });
+      if(error){ authMsg(friendlyAuthError(error)); return; }
+      if(data && data.session && data.session.user){ await enterApp(data.session.user); return; }
+      authMsg('Conta criada! Confira seu e-mail e clique no link de confirmação para ativar a conta. Depois entre normalmente.', 'ok');
+      setAuthMode('login');
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if(error){ authMsg(friendlyAuthError(error)); return; }
+      if(data && data.user){ await enterApp(data.user); }
+    }
+  } finally { btn.disabled = false; }
+}
+async function forgotPassword(){
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  if(!email){ authMsg('Digite seu e-mail no campo acima e clique em "Esqueci minha senha".'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  if(error){ authMsg(friendlyAuthError(error)); return; }
+  authMsg('Enviamos um link de redefinição de senha para ' + email + '. Confira seu e-mail.', 'ok');
+}
+// ---- Meu Perfil ----
+function renderProfile(){
+  if(!profile || !currentUser) return;
+  document.getElementById('profileEmail').value = currentUser.email || '';
+  document.getElementById('profileName').value = profile.name || '';
+  document.getElementById('profilePhone').value = profile.phone || '';
+}
+async function saveProfile(e){
+  if(e) e.preventDefault();
+  const name = document.getElementById('profileName').value.trim();
+  const phone = document.getElementById('profilePhone').value.trim();
+  const msg = document.getElementById('profileMsg');
+  const { error } = await sb.from('profiles').update({ name, phone }).eq('id', currentUser.id);
+  if(error){
+    msg.textContent = /column|does not exist|PGRST204/i.test(error.message)
+      ? 'As colunas de Nome/Telefone ainda não existem no banco. O ADMIN precisa aplicar a migração supabase/migrations/004_add_profile_fields.sql no SQL Editor do Supabase.'
+      : 'Não foi possível salvar: ' + error.message;
+    return;
+  }
+  profile.name = name; profile.phone = phone;
+  msg.textContent = 'Perfil salvo.';
+}
+async function changePassword(e){
+  if(e) e.preventDefault();
+  const current = document.getElementById('currentPassword').value;
+  const next = document.getElementById('newPassword').value;
+  const confirm = document.getElementById('confirmPassword').value;
+  const msg = document.getElementById('passwordMsg');
+  msg.textContent = '';
+  if(next.length < 6){ msg.textContent = 'A nova senha precisa ter no mínimo 6 caracteres.'; return; }
+  if(next !== confirm){ msg.textContent = 'A nova senha e a confirmação não são iguais.'; return; }
+  // Se informou a senha atual, confirma que ela está certa antes de trocar.
+  if(current){
+    const { error } = await sb.auth.signInWithPassword({ email: currentUser.email, password: current });
+    if(error){ msg.textContent = 'A senha atual está incorreta.'; return; }
+  }
+  const { error } = await sb.auth.updateUser({ password: next });
+  if(error){ msg.textContent = 'Não foi possível mudar a senha: ' + error.message; return; }
+  document.getElementById('currentPassword').value = '';
+  document.getElementById('newPassword').value = '';
+  document.getElementById('confirmPassword').value = '';
+  msg.textContent = 'Senha alterada com sucesso.';
 }
 async function logout(){ await sb.auth.signOut(); profile = null; currentUser = null; document.getElementById('userBar').style.display = 'none'; document.getElementById('headerLoginBtn').style.display = ''; showScreen('login'); }
 
@@ -788,10 +953,17 @@ window.changeUserRole = async function(id, role){
 };
 
 document.getElementById('loginBtn').addEventListener('click', loginWithGoogle);
-document.getElementById('headerLoginBtn').addEventListener('click', loginWithGoogle);
+document.getElementById('headerLoginBtn').addEventListener('click', () => { showScreen('login'); window.scrollTo({top: 0}); });
 document.getElementById('logoutBtn').addEventListener('click', logout);
 document.getElementById('pendingLogoutBtn').addEventListener('click', logout);
 document.getElementById('blockedLogoutBtn').addEventListener('click', logout);
+document.getElementById('authSubmitBtn').addEventListener('click', submitEmailAuth);
+document.getElementById('authToSignup').addEventListener('click', () => setAuthMode('signup'));
+document.getElementById('authToLogin').addEventListener('click', () => setAuthMode('login'));
+document.getElementById('authForgot').addEventListener('click', forgotPassword);
+document.getElementById('authPassword').addEventListener('keydown', (e) => { if(e.key === 'Enter') submitEmailAuth(); });
+document.getElementById('profileForm').addEventListener('submit', saveProfile);
+document.getElementById('passwordForm').addEventListener('submit', changePassword);
 document.getElementById('mDate').value = new Date().toISOString().slice(0,10);
 renderAll();
 sb.auth.onAuthStateChange(async (event, session) => {
