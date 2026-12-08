@@ -542,13 +542,13 @@ function renderRanking(){
   if(!r.length){ el.innerHTML = '<div class="empty">Nenhum jogador com '+modeLabel+' neste filtro. Ajuste o ano ou o ranking acima.</div>'; return; }
   const yearNote = rankingYearFilter !== 'todos' ? '<p class="muted">Mostrando só as partidas de <strong>'+esc(rankingYearFilter)+'</strong>. Os gols de partidas sem placar cadastrado não têm ano e não entram neste filtro — para vê-los, escolha "Todos os anos".</p>' : '';
   const modeNote = rankingMode === 'jogos'
-    ? '<p class="muted"><strong>Partidas Jogadas:</strong> contam as partidas em que o jogador registrou gol ou assistência. A planilha não registra a escalação de quem jogou sem pontuar, então partidas sem participação registrada não entram na contagem.</p>'
+    ? ''
     : rankingMode === 'assists'
     ? '<p class="muted">Ordenado por assistências registradas nas partidas. Não há assistências de partidas sem placar cadastrado.</p>'
     : '';
-  el.innerHTML = modeNote + yearNote + '<table><thead><tr><th>#</th><th>Foto</th><th>Jogador</th><th>Posição</th><th class="num">Jogos*</th><th class="num">Gols</th><th class="num">Assist.</th><th class="num">G+A</th></tr></thead><tbody>'+
+  el.innerHTML = modeNote + yearNote + '<table><thead><tr><th>#</th><th>Foto</th><th>Jogador</th><th>Posição</th><th class="num">Jogos</th><th class="num">Gols</th><th class="num">Assist.</th><th class="num">G+A</th></tr></thead><tbody>'+
     r.map((x,i)=>'<tr><td>'+(i+1)+'º</td><td>'+avatarHTML(x.photo, x.name, 'sm')+'</td><td><strong>'+esc(x.name)+'</strong>'+(x.num?' · #'+esc(x.num):'')+'</td><td>'+esc(x.pos)+'</td><td class="num">'+(rankingMode==='jogos'?'<strong>'+x.jogos+'</strong>':x.jogos)+'</td><td class="num">'+(rankingMode==='gols'?'<strong>'+x.gols+'</strong>':x.gols)+(x.legacy>0?'<br><span class="muted" style="font-size:11px">'+x.listed+' em partidas + '+x.legacy+' sem placar cadastrado</span>':'')+'</td><td class="num">'+(rankingMode==='assists'?'<strong>'+x.assists+'</strong>':x.assists)+'</td><td class="num">'+(rankingMode==='ga'?'<strong>'+x.ga+'</strong>':x.ga)+'</td></tr>').join('')+
-    '</tbody></table><p class="muted">* Jogos contam partidas em que o jogador registrou gol ou assistência. Gols de partidas não listadas são gols de jogos antigos que constam no ranking geral, mas sem a partida detalhada.</p>';
+    '</tbody></table>';
 }
 function renderPlayers(){
   const el = document.getElementById('playerList');
