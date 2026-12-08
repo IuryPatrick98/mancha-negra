@@ -17,9 +17,8 @@ O acesso é com a conta Google, verificado pelo Supabase Auth:
 - **USER** aprovado só visualiza — sem criar, editar ou excluir.
 - Os ADMINs raiz são protegidos contra bloqueio, remoção e rebaixamento.
 
-> Atenção: o app Google está em modo de teste no Google Cloud — só o
-> e-mail de teste cadastrado consegue logar até o app ser publicado.
-> Para liberar outros usuários, publique o app OAuth no Google Cloud.
+> O app Google já está publicado (produção) no Google Cloud — qualquer
+> conta Google pode entrar e fica pendente até o ADMIN aprovar.
 
 ## O que tem
 
