@@ -42,6 +42,20 @@
     nav{order:3;flex:1 1 100%;justify-content:flex-start}
     nav .nav-pill{width:100%}
   }
+  /* ---- barra de patrocinadores (todas as abas, logo abaixo do cabeçalho) ---- */
+  .sponsors{background:#fff;color:#0a0a0b;border-bottom:1px solid #262626}
+  .sponsors-inner{max-width:1180px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:8px 26px;flex-wrap:wrap;text-align:center}
+  .sponsors-label{font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:#6b6b72;border-right:1px solid #d8d8dc;padding-right:20px}
+  .sponsors-list{display:flex;align-items:center;justify-content:center;gap:8px 36px;flex-wrap:wrap}
+  .sponsor{display:inline-flex;align-items:center;font-size:17px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
+  .sponsor img{height:34px;width:auto;max-width:150px;object-fit:contain;display:block}
+  @media(max-width:640px){
+    .sponsors-inner{gap:4px 16px;padding:9px 12px}
+    .sponsors-label{border-right:none;padding-right:0;flex:1 1 100%}
+    .sponsors-list{gap:4px 20px}
+    .sponsor{font-size:14px;letter-spacing:1px}
+    .sponsor img{height:28px}
+  }
   /* ---- layout ---- */
   main{padding:28px 0 64px}
   section{display:none}
@@ -218,6 +232,12 @@
     </div>
   </div>
 </header>
+<div class="sponsors" aria-label="Patrocinadores">
+  <div class="sponsors-inner">
+    <span class="sponsors-label">Patrocinadores</span>
+    <div class="sponsors-list" id="sponsorsList"></div>
+  </div>
+</div>
 <main>
   <div class="wrap">
 
@@ -416,6 +436,20 @@ const SUPABASE_URL = 'https://krfcibxhwvvuktjbegoi.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtyZmNpYnhod3Z2dWt0amJlZ29pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzAwMzQsImV4cCI6MjExMjI0NjAzNH0.x1Omd7yAagyKfrkIJtlYaK_SpOFT4ozw2VhqjR37cX8';
 const ROOT_ADMINS = ['iurytanker2012@gmail.com', 'nicolasmonteiro.nam@gmail.com'];
 const isRootAdmin = (email) => ROOT_ADMINS.includes((email || '').toLowerCase());
+// Patrocinadores exibidos na barra abaixo do cabeçalho, em todas as abas.
+// Para trocar um nome pela logo, preencha "logo" com a URL ou caminho da imagem.
+const SPONSORS = [
+  { name: 'TN', logo: '' },
+  { name: 'Lagarttus', logo: '' },
+  { name: 'Murilo Santana', logo: '' },
+];
+(function renderSponsors(){
+  const list = document.getElementById('sponsorsList');
+  if(!list) return;
+  list.innerHTML = SPONSORS.map(s => s.logo
+    ? '<span class="sponsor"><img src="' + s.logo + '" alt="' + s.name + '"></span>'
+    : '<span class="sponsor">' + s.name + '</span>').join('');
+})();
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let state = { players: [], matches: [] };
 let rankingMode = 'gols'; // gols | assists | jogos | ga — 4 rankings dentro da aba Ranking
