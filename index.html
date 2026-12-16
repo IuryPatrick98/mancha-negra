@@ -223,6 +223,44 @@
   .access-user{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
   .access-user select{width:auto}
   .access-user .actions{display:flex;gap:6px;flex-wrap:wrap}
+
+  /* ---- próximo jogo em destaque ---- */
+  .next-match{position:relative;overflow:hidden;background:linear-gradient(135deg,#232328 0%,#000 72%);border:1.5px solid #fff;border-radius:24px;padding:clamp(20px,4vw,32px);margin-bottom:22px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+  .next-match .nm-kicker{margin:0;color:var(--grey);font-size:12px;font-weight:900;letter-spacing:3px;text-transform:uppercase;text-align:center}
+  .next-match .nm-kicker .badge{margin-left:8px;vertical-align:2px}
+  .next-match .matchup{margin:16px 0 6px}
+  .next-match .crest{width:88px;height:88px;border-radius:20px}
+  .next-match .crest.generic svg{width:54px;height:54px}
+  .next-match .team-name{font-size:18px}
+  .next-match .nm-vs{font-size:clamp(26px,5vw,38px);font-weight:900;color:var(--muted);flex:none}
+  .next-match .nm-info{text-align:center;margin-top:10px}
+  .next-match .nm-when{font-size:clamp(18px,3.4vw,24px);font-weight:900;text-transform:uppercase;letter-spacing:1px}
+  .next-match .nm-where{color:var(--grey);font-size:16px;margin-top:4px}
+  .next-match .nm-notes{color:var(--muted);font-size:14px;margin-top:6px}
+  .next-match .nm-empty{text-align:center;color:var(--muted);font-size:17px;font-weight:700;padding:14px 0 6px}
+  .next-match .nm-admin{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .next-match .nm-admin .btn{margin-top:0}
+  @media(max-width:560px){.next-match .crest{width:66px;height:66px;border-radius:16px}.next-match .crest.generic svg{width:42px;height:42px}.next-match .team-name{font-size:15px}}
+  /* ---- carrossel dos últimos jogos ---- */
+  .carousel{position:relative;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#1e1e22 0%,#000 72%);overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .carousel-track{display:flex;transition:transform .55s ease}
+  .carousel-slide{flex:0 0 100%;padding:clamp(20px,4vw,32px);text-align:center}
+  .carousel-slide .cs-meta{color:var(--grey);font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+  .carousel-slide .matchup{margin:16px 0 8px}
+  .carousel-slide .crest{width:84px;height:84px;border-radius:20px}
+  .carousel-slide .crest.generic svg{width:52px;height:52px}
+  .carousel-slide .team-name{font-size:17px}
+  .carousel-slide .score{font-size:clamp(32px,6vw,46px);padding:6px 22px}
+  .carousel-slide .cs-result{font-size:clamp(18px,3.6vw,26px);font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-top:8px}
+  .carousel-slide .cs-scorers{color:var(--grey);font-size:15px;margin-top:8px;max-width:640px;margin-left:auto;margin-right:auto}
+  .carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);border:1.5px solid var(--line2);color:#fff;font-size:24px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;z-index:2}
+  .carousel-arrow:hover{background:#fff;color:#000;border-color:#fff}
+  .carousel-arrow.prev{left:12px}
+  .carousel-arrow.next{right:12px}
+  .carousel-dots{display:flex;gap:8px;justify-content:center;padding:0 0 18px}
+  .carousel-dots button{width:10px;height:10px;border-radius:50%;border:none;background:#3d3d44;cursor:pointer;padding:0}
+  .carousel-dots button.active{background:#fff}
+  @media(max-width:560px){.carousel-slide{padding:20px 46px}.carousel-slide .crest{width:62px;height:62px;border-radius:15px}.carousel-slide .crest.generic svg{width:40px;height:40px}.carousel-slide .team-name{font-size:14px}.carousel-arrow{width:36px;height:36px;font-size:20px}.carousel-arrow.prev{left:6px}.carousel-arrow.next{right:6px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -311,11 +349,32 @@
         <h2 class="hero-title">Toda a história<br>em um só lugar</h2>
         <p class="hero-sub">Amistosos, torneios, artilharia e assistências. Registre as partidas e o ranking se monta sozinho.</p>
       </div>
+      <div id="nextMatch"></div>
+      <form id="nextMatchForm" style="display:none">
+        <h3 style="margin-top:0">Cadastrar próximo jogo</h3>
+        <div class="row">
+          <div><label for="nmOpponent">Adversário</label><input type="text" id="nmOpponent" required placeholder="Ex.: Boa Vista Fut7"></div>
+          <div><label for="nmType">Tipo</label>
+            <select id="nmType"><option value="amistoso">Amistoso</option><option value="torneio">Torneio</option></select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label for="nmDate">Data</label><input type="date" id="nmDate" required></div>
+          <div><label for="nmTime">Hora</label><input type="time" id="nmTime"></div>
+        </div>
+        <label for="nmLocation">Local</label>
+        <input type="text" id="nmLocation" placeholder="Ex.: Arena Society, campo 2">
+        <label for="nmNotes">Observação (opcional)</label>
+        <textarea id="nmNotes" rows="2" placeholder="Ex.: chegar 30 minutos antes, levar camisa branca..."></textarea>
+        <button class="btn" type="submit" id="nmSubmit">Salvar próximo jogo</button>
+        <button class="btn ghost" type="button" id="nmCancel">Cancelar</button>
+        <p class="muted" id="nmMsg" style="margin-top:12px"></p>
+      </form>
       <p class="muted" id="viewerNote" style="display:none"></p>
       <div class="grid" id="stats"></div>
       <h3>Destaques</h3>
       <div class="highlight" id="highlights"></div>
-      <h3>Últimas partidas</h3>
+      <h3>Últimos jogos</h3>
       <div id="recent"></div>
       <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="exportBtn">Exportar dados</button>
@@ -480,7 +539,7 @@ const SPONSORS = [
     : '<span class="sponsor">' + s.name + '</span>').join('');
 })();
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let state = { players: [], matches: [], opponents: [] };
+let state = { players: [], matches: [], opponents: [], nextMatch: null };
 let rankingMode = 'gols'; // gols | assists | jogos | ga — 4 rankings dentro da aba Ranking
 let rankingExpanded = false; // lista recolhida: só do 4º ao 10º; expandida: ranking completo
 let expandedYears = new Set(); // anos de Partidas começam todos recolhidos; clique expande um ano
@@ -609,6 +668,8 @@ function applyRoleUI(){
   document.getElementById('exportBtn').style.display = admin ? '' : 'none';
   document.getElementById('importBtn').style.display = admin ? '' : 'none';
   document.getElementById('clearBtn').style.display = admin ? '' : 'none';
+  if(!admin) document.getElementById('nextMatchForm').style.display = 'none';
+  renderNextMatch();
   const note = document.getElementById('viewerNote');
   if(note){
     if(admin){ note.style.display = 'none'; }
@@ -677,17 +738,21 @@ async function enterApp(user){
   if(isAdmin()) loadUsers();
 }
 async function loadData(){
-  const [pl, mt, st, op] = await Promise.all([
+  const [pl, mt, st, op, nm] = await Promise.all([
     sb.from('players').select('*').order('name'),
     sb.from('matches').select('*').order('date', { ascending: false }),
     sb.from('match_stats').select('*'),
     // Escudos dos adversários (migração 006). Se a tabela ainda não existir,
     // o site continua funcionando e mostra o escudo genérico cinza.
-    sb.from('opponents').select('*')
+    sb.from('opponents').select('*'),
+    // Próximo jogo (migração 007). Se a tabela ainda não existir, o site
+    // continua funcionando e mostra "Próximo jogo a definir".
+    sb.from('next_match').select('*').order('updated_at', { ascending: false }).limit(1)
   ]);
   const err = pl.error || mt.error || st.error;
   if(err){ showConfigError(err); return; }
   state.opponents = (op && !op.error && op.data) ? op.data : [];
+  state.nextMatch = (nm && !nm.error && nm.data && nm.data.length) ? nm.data[0] : null;
   state.players = pl.data || [];
   const byMatch = {};
   (st.data || []).forEach(s => { (byMatch[s.match_id] = byMatch[s.match_id] || []).push({ playerId: s.player_id, goals: s.goals, assists: s.assists }); });
@@ -835,8 +900,185 @@ function renderStats(){
   const r = computeRanking();
   const top = (key,label) => { const s=[...r].filter(x=>x[key]>0).sort((a,b)=>b[key]-a[key]); return s.length ? '<div class="card dark"><div class="hl-player">'+avatarHTML(s[0].photo, s[0].name, 'lg')+'<div><div class="num" style="font-size:30px">'+s[0][key]+'</div><div class="label">'+label+'</div><div style="font-weight:800">'+esc(s[0].name)+'</div></div></div></div>' : ''; };
   document.getElementById('highlights').innerHTML = top('gols','gols — artilharia') + top('assists','assistências') + top('ga','G+A');
-  const recent = [...m].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
-  document.getElementById('recent').innerHTML = recent.length ? recent.map(matchCard).join('') : '<div class="empty">Nenhuma partida registrada ainda.' + (isAdmin() ? ' Cadastre a primeira na aba Partidas.' : '') + '</div>';
+  renderCarousel();
+  renderNextMatch();
+}
+
+// ---- Carrossel dos últimos jogos e card do próximo jogo ----
+function matchDateLabel(m){
+  const d = String(m.date || '');
+  return /^\d{4}-01-01$/.test(d) ? d.slice(0, 4) : fmtDate(d);
+}
+function matchResultLabel(m){
+  if(Number(m.gf) > Number(m.ga)) return 'Vitória do Colossal';
+  if(Number(m.gf) < Number(m.ga)) return 'Derrota';
+  return 'Empate';
+}
+function scorersLine(m){
+  const goals = (m.scorers || []).filter(s => (Number(s.goals) || 0) > 0)
+    .sort((a, b) => (Number(b.goals) || 0) - (Number(a.goals) || 0));
+  if(!goals.length) return '';
+  const parts = goals.map(s => playerName(s.playerId).toUpperCase() + ((Number(s.goals) || 0) > 1 ? ' (' + Number(s.goals) + 'X)' : ''));
+  const text = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' e ' + parts[parts.length - 1] : parts[0];
+  return 'Gols: ' + text;
+}
+let carouselIndex = 0;
+let carouselTimer = null;
+let carouselPaused = false;
+function carouselGo(i){
+  const track = document.getElementById('carouselTrack');
+  if(!track) return;
+  const total = track.children.length;
+  if(!total) return;
+  carouselIndex = ((i % total) + total) % total;
+  track.style.transform = 'translateX(-' + (carouselIndex * 100) + '%)';
+  document.querySelectorAll('#carouselDots button').forEach((b, j) => b.classList.toggle('active', j === carouselIndex));
+}
+function carouselRestart(){
+  if(carouselTimer) clearInterval(carouselTimer);
+  carouselTimer = setInterval(() => { if(!carouselPaused) carouselGo(carouselIndex + 1); }, 4500);
+}
+function renderCarousel(){
+  const el = document.getElementById('recent');
+  if(!el) return;
+  const recent = [...state.matches].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
+  if(carouselTimer){ clearInterval(carouselTimer); carouselTimer = null; }
+  if(!recent.length){
+    el.innerHTML = '<div class="empty">Nenhuma partida registrada ainda.' + (isAdmin() ? ' Cadastre a primeira na aba Partidas.' : '') + '</div>';
+    return;
+  }
+  const slide = m => {
+    const meta = matchDateLabel(m) + ' · ' + (m.type === 'torneio' ? ('Torneio' + (m.tournament ? ' ' + esc(m.tournament) : '')) : 'Amistoso');
+    const scorers = scorersLine(m);
+    return '<div class="carousel-slide"><div class="cs-meta">' + meta + '</div>'
+      + matchupHTML(m)
+      + '<div class="cs-result">' + matchResultLabel(m) + '</div>'
+      + (scorers ? '<div class="cs-scorers">' + esc(scorers) + '</div>' : '')
+      + '</div>';
+  };
+  el.innerHTML = '<div class="carousel" id="carousel">'
+    + '<div class="carousel-track" id="carouselTrack">' + recent.map(slide).join('') + '</div>'
+    + (recent.length > 1
+      ? '<button type="button" class="carousel-arrow prev" id="carouselPrev" aria-label="Jogo anterior">‹</button>'
+        + '<button type="button" class="carousel-arrow next" id="carouselNext" aria-label="Próximo jogo do carrossel">›</button>'
+        + '<div class="carousel-dots" id="carouselDots">' + recent.map((_, i) => '<button type="button" aria-label="Ir para o jogo ' + (i + 1) + '"></button>').join('') + '</div>'
+      : '')
+    + '</div>';
+  carouselIndex = 0;
+  carouselPaused = false;
+  carouselGo(0);
+  if(recent.length > 1){
+    const box = document.getElementById('carousel');
+    document.getElementById('carouselPrev').addEventListener('click', () => { carouselGo(carouselIndex - 1); carouselRestart(); });
+    document.getElementById('carouselNext').addEventListener('click', () => { carouselGo(carouselIndex + 1); carouselRestart(); });
+    document.querySelectorAll('#carouselDots button').forEach((b, i) => b.addEventListener('click', () => { carouselGo(i); carouselRestart(); }));
+    box.addEventListener('mouseenter', () => { carouselPaused = true; });
+    box.addEventListener('mouseleave', () => { carouselPaused = false; });
+    box.addEventListener('touchstart', () => { carouselPaused = true; }, { passive: true });
+    box.addEventListener('touchend', () => { setTimeout(() => { carouselPaused = false; }, 3000); }, { passive: true });
+    carouselRestart();
+  }
+}
+function nextMatchDateLabel(nm){
+  const p = String(nm.match_date || '').split('-').map(Number);
+  if(p.length !== 3 || !p[0]) return '';
+  const d = new Date(p[0], p[1] - 1, p[2]);
+  const dias = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+  const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  return dias[d.getDay()] + ', ' + p[2] + ' de ' + meses[p[1] - 1] + ' de ' + p[0];
+}
+function nextMatchIsUpcoming(nm){
+  if(!nm || !nm.match_date) return false;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const p = String(nm.match_date).split('-').map(Number);
+  if(p.length !== 3) return false;
+  return new Date(p[0], p[1] - 1, p[2]) >= today;
+}
+function renderNextMatch(){
+  const el = document.getElementById('nextMatch');
+  if(!el) return;
+  const nm = state.nextMatch;
+  const admin = isAdmin();
+  const adminBtns = admin
+    ? '<div class="nm-admin"><button type="button" class="btn small" id="nmEditBtn">' + (nm && nextMatchIsUpcoming(nm) ? 'Editar próximo jogo' : 'Cadastrar próximo jogo') + '</button>'
+      + (nm ? '<button type="button" class="btn small ghost" id="nmClearBtn">Limpar</button>' : '') + '</div>'
+    : '';
+  if(!nm || !nextMatchIsUpcoming(nm)){
+    el.innerHTML = '<div class="next-match"><p class="nm-kicker">Próximo jogo</p>'
+      + '<div class="nm-empty">Próximo jogo a definir</div>' + adminBtns + '</div>';
+  } else {
+    const time = nm.match_time ? String(nm.match_time).slice(0, 5) : '';
+    const when = nextMatchDateLabel(nm) + (time ? ' · ' + time : '');
+    el.innerHTML = '<div class="next-match">'
+      + '<p class="nm-kicker">Próximo jogo<span class="badge">' + (nm.type === 'torneio' ? 'Torneio' : 'Amistoso') + '</span></p>'
+      + '<div class="matchup">'
+      + '<div class="team"><span class="crest"><img src="' + MANCHA_LOGO + '" alt="Escudo do Mancha Negra"></span><span class="team-name">Mancha Negra</span></div>'
+      + '<div class="nm-vs">x</div>'
+      + '<div class="team">' + crestHTML(opponentCrest(nm.opponent), nm.opponent) + '<span class="team-name">' + esc(nm.opponent) + '</span></div>'
+      + '</div>'
+      + '<div class="nm-info"><div class="nm-when">' + esc(when) + '</div>'
+      + (nm.location ? '<div class="nm-where">' + esc(nm.location) + '</div>' : '')
+      + (nm.notes ? '<div class="nm-notes">' + esc(nm.notes) + '</div>' : '')
+      + '</div>' + adminBtns + '</div>';
+  }
+  const editBtn = document.getElementById('nmEditBtn');
+  if(editBtn) editBtn.addEventListener('click', openNextMatchForm);
+  const clearBtn = document.getElementById('nmClearBtn');
+  if(clearBtn) clearBtn.addEventListener('click', clearNextMatch);
+}
+function openNextMatchForm(){
+  if(!isAdmin()) return;
+  const nm = state.nextMatch || {};
+  document.getElementById('nmOpponent').value = nm.opponent || '';
+  document.getElementById('nmType').value = nm.type === 'torneio' ? 'torneio' : 'amistoso';
+  document.getElementById('nmDate').value = nm.match_date || '';
+  document.getElementById('nmTime').value = nm.match_time ? String(nm.match_time).slice(0, 5) : '';
+  document.getElementById('nmLocation').value = nm.location || '';
+  document.getElementById('nmNotes').value = nm.notes || '';
+  document.getElementById('nmMsg').textContent = '';
+  const form = document.getElementById('nextMatchForm');
+  form.style.display = '';
+  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function nextMatchError(error){
+  const msg = (error && error.message) || '';
+  return /relation|PGRST205|42P01|does not exist|Could not find the table/i.test(msg)
+    ? 'A tabela do próximo jogo ainda não existe no banco. Aplique a migração supabase/migrations/007_next_match.sql no SQL Editor do Supabase e tente de novo.'
+    : 'Não foi possível salvar: ' + msg;
+}
+async function saveNextMatch(e){
+  if(e) e.preventDefault();
+  if(!isAdmin()) return;
+  const data = {
+    opponent: document.getElementById('nmOpponent').value.trim(),
+    type: document.getElementById('nmType').value,
+    match_date: document.getElementById('nmDate').value,
+    match_time: document.getElementById('nmTime').value || null,
+    location: document.getElementById('nmLocation').value.trim(),
+    notes: document.getElementById('nmNotes').value.trim(),
+    updated_at: new Date().toISOString()
+  };
+  if(!data.opponent || !data.match_date) return;
+  const msg = document.getElementById('nmMsg');
+  let res;
+  if(state.nextMatch && state.nextMatch.id){
+    res = await sb.from('next_match').update(data).eq('id', state.nextMatch.id).select('*').single();
+  } else {
+    res = await sb.from('next_match').insert(data).select('*').single();
+  }
+  if(res.error){ msg.textContent = nextMatchError(res.error); return; }
+  state.nextMatch = res.data;
+  document.getElementById('nextMatchForm').style.display = 'none';
+  renderNextMatch();
+}
+async function clearNextMatch(){
+  if(!isAdmin() || !state.nextMatch) return;
+  if(!confirm('Limpar o próximo jogo cadastrado?')) return;
+  const { error } = await sb.from('next_match').delete().eq('id', state.nextMatch.id);
+  if(error){ alert(nextMatchError(error)); return; }
+  state.nextMatch = null;
+  document.getElementById('nextMatchForm').style.display = 'none';
+  renderNextMatch();
 }
 function matchCard(m){
   const badge = m.type==='torneio' ? '<span class="badge">Torneio</span>' : '<span class="badge light">Amistoso</span>';
@@ -1433,6 +1675,8 @@ document.getElementById('authToLogin').addEventListener('click', () => setAuthMo
 document.getElementById('authForgot').addEventListener('click', forgotPassword);
 document.getElementById('authPassword').addEventListener('keydown', (e) => { if(e.key === 'Enter') submitEmailAuth(); });
 document.getElementById('profileForm').addEventListener('submit', saveProfile);
+document.getElementById('nextMatchForm').addEventListener('submit', saveNextMatch);
+document.getElementById('nmCancel').addEventListener('click', () => { document.getElementById('nextMatchForm').style.display = 'none'; });
 document.getElementById('passwordForm').addEventListener('submit', changePassword);
 document.getElementById('mDate').value = new Date().toISOString().slice(0,10);
 renderAll();
