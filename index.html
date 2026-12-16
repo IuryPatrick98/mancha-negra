@@ -113,6 +113,7 @@
   /* ---- lists / items ---- */
   .item{border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:12px;background:var(--panel)}
   .item .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  .match-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .item .score{font-size:30px;font-weight:900;background:#fff;color:#000;padding:4px 16px;border-radius:12px;letter-spacing:1px;white-space:nowrap}
   /* ---- confronto com escudos (Mancha x adversário) ---- */
   .matchup{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,26px);margin:12px 0 4px;text-align:center}
@@ -842,6 +843,262 @@ function matchCard(m){
   const torn = m.type==='torneio' && m.tournament ? ' · '+esc(m.tournament) : '';
   return '<div class="item"><div class="top"><div><strong>'+fmtDate(m.date)+'</strong> '+badge+torn+'</div></div>'+matchupHTML(m)+(m.notes?'<p class="muted">'+esc(m.notes)+'</p>':'')+'</div>';
 }
+
+// ---- Exportar arte da partida para o Instagram (PNG 1080x1350, formato 4:5) ----
+function loadArtImage(src){
+  return new Promise(resolve => {
+    if(!src){ resolve(null); return; }
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+function artRoundRect(ctx, x, y, w, h, r){
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y); ctx.arcTo(x + w, y, x + w, y + rr, rr);
+  ctx.lineTo(x + w, y + h - rr); ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+  ctx.lineTo(x + rr, y + h); ctx.arcTo(x, y + h, x, y + h - rr, rr);
+  ctx.lineTo(x, y + rr); ctx.arcTo(x, y, x + rr, y, rr);
+  ctx.closePath();
+}
+function drawArtContain(ctx, img, x, y, w, h){
+  if(!img || !img.width || !img.height) return false;
+  const scale = Math.min(w / img.width, h / img.height);
+  const dw = img.width * scale, dh = img.height * scale;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  return true;
+}
+function drawGenericCrestArt(ctx, cx, cy, w, h){
+  const x = cx - w / 2, y = cy - h / 2;
+  const shield = (inset, fill) => {
+    const ix = x + inset, iy = y + inset, iw = w - inset * 2, ih = h - inset * 2;
+    ctx.beginPath();
+    ctx.moveTo(ix + iw / 2, iy);
+    ctx.lineTo(ix + iw, iy + ih * 0.11);
+    ctx.lineTo(ix + iw, iy + ih * 0.48);
+    ctx.bezierCurveTo(ix + iw, iy + ih * 0.76, ix + iw * 0.76, iy + ih * 0.91, ix + iw / 2, iy + ih);
+    ctx.bezierCurveTo(ix + iw * 0.24, iy + ih * 0.91, ix, iy + ih * 0.76, ix, iy + ih * 0.48);
+    ctx.lineTo(ix, iy + ih * 0.11);
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+  };
+  shield(0, '#55555e');
+  ctx.strokeStyle = '#9a9aa3'; ctx.lineWidth = 5; ctx.stroke();
+  shield(22, '#34343b');
+}
+function wrapArtText(ctx, text, maxWidth){
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  words.forEach(word => {
+    const test = line ? line + ' ' + word : word;
+    if(line && ctx.measureText(test).width > maxWidth){ lines.push(line); line = word; }
+    else line = test;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+function fitArtFont(ctx, text, maxWidth, startSize, weight, family){
+  let size = startSize;
+  while(size > 18){
+    ctx.font = weight + ' ' + size + 'px ' + family;
+    if(ctx.measureText(text).width <= maxWidth) break;
+    size -= 4;
+  }
+  return size;
+}
+function artNameList(items, field){
+  const rows = (items || [])
+    .filter(s => (Number(s[field]) || 0) > 0)
+    .sort((a, b) => (Number(b[field]) || 0) - (Number(a[field]) || 0) || playerName(a.playerId).localeCompare(playerName(b.playerId), 'pt-BR'))
+    .map(s => {
+      const n = Number(s[field]) || 0;
+      return playerName(s.playerId).toUpperCase() + (n > 1 ? ' (' + n + 'X)' : '');
+    });
+  if(rows.length < 2) return rows.join('');
+  return rows.slice(0, -1).join(', ') + ' E ' + rows[rows.length - 1];
+}
+function artSlug(text){
+  return String(text || 'adversario').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'adversario';
+}
+window.exportMatchArt = async function(id, btn){
+  const m = state.matches.find(x => x.id === id);
+  if(!m) return;
+  const originalText = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'Gerando arte...'; }
+  try{
+    // Carrega todas as imagens antes de desenhar, para a arte não sair com buraco.
+    const crestSrc = opponentCrest(m.opponent);
+    const [manchaImg, opponentImg, sponsorImgs] = await Promise.all([
+      loadArtImage(MANCHA_LOGO),
+      loadArtImage(crestSrc),
+      Promise.all(SPONSORS.map(s => loadArtImage(s.logo)))
+    ]);
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    const W = 1080, H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if(!ctx) throw new Error('canvas não suportado neste navegador');
+    const condensed = '"Arial Narrow", "Helvetica Neue Condensed", Arial, sans-serif';
+    const sans = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+    const gold = '#f2c230';
+
+    // Fundo preto moderno, com brilho sutil, faixas diagonais e marca d'água da logo.
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#232329'); bg.addColorStop(0.42, '#0b0b0d'); bg.addColorStop(1, '#000000');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(W / 2, 470, 40, W / 2, 470, 650);
+    glow.addColorStop(0, 'rgba(255,255,255,0.16)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(W / 2, H / 2); ctx.rotate(-0.62);
+    ctx.fillStyle = 'rgba(255,255,255,0.022)';
+    for(let x = -1100; x < 1100; x += 118) ctx.fillRect(x, -1100, 34, 2200);
+    ctx.restore();
+    if(manchaImg){
+      ctx.save(); ctx.globalAlpha = 0.035;
+      drawArtContain(ctx, manchaImg, W / 2 - 390, 170, 780, 900);
+      ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2;
+    artRoundRect(ctx, 28, 28, W - 56, H - 56, 42); ctx.stroke();
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // Título e metadados da partida.
+    try{ ctx.letterSpacing = '3px'; }catch(e){}
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 124px ' + condensed;
+    ctx.fillText('FIM DE JOGO', W / 2, 132);
+    try{ ctx.letterSpacing = '0px'; }catch(e){}
+    ctx.fillStyle = gold; ctx.fillRect(W / 2 - 118, 204, 236, 7);
+    const dateText = /^\d{4}-01-01$/.test(String(m.date || ''))
+      ? String(m.date).slice(0, 4)
+      : fmtDate(m.date);
+    const meta = [dateText, m.type === 'torneio' ? (m.tournament || 'Torneio') : 'Amistoso']
+      .filter(Boolean).join('  •  ').toUpperCase();
+    ctx.fillStyle = '#c9c9cd'; ctx.font = '700 29px ' + sans;
+    ctx.fillText(meta, W / 2, 246);
+
+    // Painel do confronto.
+    ctx.fillStyle = 'rgba(255,255,255,0.055)';
+    artRoundRect(ctx, 64, 292, W - 128, 500, 42); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2; ctx.stroke();
+
+    const crestBox = (cx, img, generic) => {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12;
+      ctx.fillStyle = generic ? '#26262b' : '#ffffff';
+      artRoundRect(ctx, cx - 135, 338, 270, 330, 38); ctx.fill();
+      ctx.restore();
+      if(generic) drawGenericCrestArt(ctx, cx, 503, 190, 220);
+      else drawArtContain(ctx, img, cx - 120, 352, 240, 302);
+    };
+    crestBox(225, manchaImg, !manchaImg);
+    crestBox(855, opponentImg, !opponentImg);
+
+    const teamName = (name, cx) => {
+      const text = String(name || '').toUpperCase();
+      let size = 40;
+      ctx.font = '900 ' + size + 'px ' + condensed;
+      let lines = wrapArtText(ctx, text, 272);
+      while((lines.length > 2 || lines.some(l => ctx.measureText(l).width > 272)) && size > 24){
+        size -= 3; ctx.font = '900 ' + size + 'px ' + condensed;
+        lines = wrapArtText(ctx, text, 272);
+      }
+      ctx.fillStyle = '#ffffff';
+      lines.slice(0, 2).forEach((line, i) => ctx.fillText(line, cx, 704 + i * (size + 5)));
+    };
+    teamName('Mancha Negra', 225);
+    teamName(m.opponent, 855);
+
+    const score = Number(m.gf || 0) + ' x ' + Number(m.ga || 0);
+    fitArtFont(ctx, score, 330, 158, '900', condensed);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(score, W / 2, 512);
+    ctx.fillStyle = gold; ctx.fillRect(W / 2 - 54, 610, 108, 6);
+
+    // Resultado.
+    const result = Number(m.gf) > Number(m.ga) ? 'VITÓRIA DO COLOSSAL'
+      : Number(m.gf) < Number(m.ga) ? 'DERROTA' : 'EMPATE';
+    fitArtFont(ctx, result, 920, 72, '900', condensed);
+    ctx.fillStyle = result === 'VITÓRIA DO COLOSSAL' ? gold : '#ffffff';
+    ctx.fillText(result, W / 2, 864);
+
+    // Goleadores e assistências, com tamanho ajustado ao espaço disponível.
+    const goalsText = artNameList(m.scorers, 'goals');
+    const assistsText = artNameList(m.scorers, 'assists');
+    let y = 936;
+    const drawStat = (label, value, startSize, color, maxLines) => {
+      if(!value) return;
+      let size = startSize;
+      let lines = [];
+      while(size >= 24){
+        ctx.font = '700 ' + size + 'px ' + sans;
+        lines = wrapArtText(ctx, label + value, 920);
+        if(lines.length <= maxLines) break;
+        size -= 3;
+      }
+      ctx.font = '700 ' + size + 'px ' + sans;
+      ctx.fillStyle = color;
+      lines.slice(0, maxLines).forEach(line => { ctx.fillText(line, W / 2, y); y += size + 13; });
+      y += 8;
+    };
+    drawStat('GOLS: ', goalsText, 40, '#ffffff', assistsText ? 2 : 3);
+    drawStat('ASSISTÊNCIAS: ', assistsText, 31, '#c9c9cd', 2);
+
+    // Patrocinadores: barra escura arredondada para as logos brancas aparecerem.
+    ctx.fillStyle = '#a9a9b3'; ctx.font = '900 21px ' + sans;
+    try{ ctx.letterSpacing = '5px'; }catch(e){}
+    ctx.fillText('PATROCINADORES', W / 2, 1146);
+    try{ ctx.letterSpacing = '0px'; }catch(e){}
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+    ctx.fillStyle = '#111114';
+    artRoundRect(ctx, 64, 1172, W - 128, 112, 56); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke();
+    const slotW = (W - 128) / SPONSORS.length;
+    SPONSORS.forEach((s, i) => {
+      const cx = 64 + slotW * i + slotW / 2;
+      if(sponsorImgs[i]) drawArtContain(ctx, sponsorImgs[i], cx - 128, 1186, 256, 84);
+      else {
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 30px ' + sans;
+        ctx.fillText(s.name.toUpperCase(), cx, 1228);
+      }
+    });
+    ctx.fillStyle = '#8e8e95'; ctx.font = '600 22px ' + sans;
+    ctx.fillText('mancha-negra.vercel.app', W / 2, 1302);
+
+    const filename = 'mancha-negra-' + Number(m.gf || 0) + 'x' + Number(m.ga || 0) + '-' + artSlug(m.opponent) + '.png';
+    const download = url => {
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    if(canvas.toBlob){
+      await new Promise((resolve, reject) => canvas.toBlob(blob => {
+        if(!blob){ reject(new Error('não foi possível gerar o PNG')); return; }
+        const url = URL.createObjectURL(blob);
+        download(url);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        resolve();
+      }, 'image/png'));
+    } else {
+      download(canvas.toDataURL('image/png'));
+    }
+  }catch(err){
+    alert('Não foi possível exportar a arte: ' + (err && err.message ? err.message : err));
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = originalText || 'Exportar arte'; }
+  }
+};
+
 function renderMatches(){
   const f = document.getElementById('filterType').value;
   const yearSel = document.getElementById('filterYear');
@@ -860,7 +1117,7 @@ function renderMatches(){
   const card = m => {
     const scorers = (m.scorers||[]).filter(s=>(Number(s.goals)||0)+(Number(s.assists)||0)>0);
     const det = scorers.length ? '<p>'+scorers.map(s=>esc(playerName(s.playerId))+' — '+Number(s.goals||0)+' gol(s), '+Number(s.assists||0)+' assist.').join('<br>')+'</p>' : '';
-    const actions = admin ? '<div><button class="btn small" onclick="editMatch(\''+m.id+'\')">Editar</button><button class="btn small danger" onclick="deleteMatch(\''+m.id+'\')">Excluir</button></div>' : '';
+    const actions = '<div class="match-actions"><button type="button" class="btn small" onclick="exportMatchArt(\''+m.id+'\', this)">Exportar arte</button>' + (admin ? '<button type="button" class="btn small ghost" onclick="editMatch(\''+m.id+'\')">Editar</button><button type="button" class="btn small danger" onclick="deleteMatch(\''+m.id+'\')">Excluir</button>' : '') + '</div>';
     return '<div class="item"><div class="top"><div><strong>'+fmtDate(m.date)+'</strong> '+(m.type==='torneio'?'<span class="badge">Torneio</span>':'<span class="badge light">Amistoso</span>')+(m.type==='torneio'&&m.tournament?' · '+esc(m.tournament):'')+'</div></div>'+matchupHTML(m)+det+(m.notes?'<p class="muted">'+esc(m.notes)+'</p>':'')+actions+'</div>';
   };
   // Agrupa as partidas por ano, do mais recente ao mais antigo.
