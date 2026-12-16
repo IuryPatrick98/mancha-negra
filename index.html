@@ -241,26 +241,53 @@
   .next-match .nm-admin{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
   .next-match .nm-admin .btn{margin-top:0}
   @media(max-width:560px){.next-match .crest{width:66px;height:66px;border-radius:16px}.next-match .crest.generic svg{width:42px;height:42px}.next-match .team-name{font-size:15px}}
-  /* ---- carrossel dos últimos jogos ---- */
-  .carousel{position:relative;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#1e1e22 0%,#000 72%);overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5)}
-  .carousel-track{display:flex;transition:transform .55s ease}
-  .carousel-slide{flex:0 0 100%;padding:clamp(20px,4vw,32px);text-align:center}
+  /* ---- carrossel dos últimos jogos (igual à versão Muse) ---- */
+  .carousel{position:relative;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#1e1e22 0%,#000 72%);overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5);margin-bottom:22px}
+  .carousel-watermark{position:absolute;right:-24px;bottom:-30px;height:230px;width:auto;opacity:.10;pointer-events:none;z-index:0}
+  .carousel-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px clamp(18px,4vw,32px) 0}
+  .carousel-title{font-size:15px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+  .carousel-head-right{display:flex;align-items:center;gap:14px;flex:none}
+  .carousel-counter{color:var(--muted);font-size:13px;font-weight:800;letter-spacing:2px}
+  .carousel-all{background:transparent;color:#fff;border:1.5px solid var(--line2);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:12px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;font-family:inherit;transition:all .15s ease}
+  .carousel-all:hover{background:#fff;color:#000;border-color:#fff}
+  .carousel-track{position:relative;z-index:1;display:flex;transition:transform .55s ease}
+  .carousel-slide{flex:0 0 100%;padding:clamp(16px,3vw,26px) clamp(18px,4vw,32px) 8px;text-align:center}
   .carousel-slide .cs-meta{color:var(--grey);font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
-  .carousel-slide .matchup{margin:16px 0 8px}
-  .carousel-slide .crest{width:84px;height:84px;border-radius:20px}
-  .carousel-slide .crest.generic svg{width:52px;height:52px}
-  .carousel-slide .team-name{font-size:17px}
-  .carousel-slide .score{font-size:clamp(32px,6vw,46px);padding:6px 22px}
-  .carousel-slide .cs-result{font-size:clamp(18px,3.6vw,26px);font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-top:8px}
-  .carousel-slide .cs-scorers{color:var(--grey);font-size:15px;margin-top:8px;max-width:640px;margin-left:auto;margin-right:auto}
-  .carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);border:1.5px solid var(--line2);color:#fff;font-size:24px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;z-index:2}
+  .cs-matchup{display:flex;align-items:flex-start;justify-content:center;gap:clamp(12px,4vw,44px);margin:20px 0 4px;text-align:center}
+  .cs-team{display:flex;flex-direction:column;align-items:center;gap:12px;flex:1;min-width:0}
+  .cs-crest{height:104px;display:flex;align-items:center;justify-content:center;flex:none}
+  .cs-crest img{max-height:104px;max-width:150px;object-fit:contain;display:block}
+  .cs-crest.generic svg{width:88px;height:88px;display:block}
+  .cs-team-name{font-weight:900;font-size:16px;letter-spacing:1px;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}
+  .cs-score{flex:none;font-size:clamp(44px,8vw,68px);font-weight:900;line-height:1;color:#fff;white-space:nowrap;padding-top:22px;letter-spacing:1px}
+  .cs-score .cs-x{font-size:.55em;color:var(--muted);font-weight:800;vertical-align:.18em}
+  .carousel-slide .cs-result{font-size:clamp(18px,3.6vw,26px);font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-top:18px}
+  .carousel-slide .cs-scorers{color:var(--grey);font-size:14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-top:10px;max-width:700px;margin-left:auto;margin-right:auto;line-height:1.6}
+  .carousel-slide .cs-scorers strong{color:#fff}
+  .carousel-foot{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(18px,4vw,32px) 20px}
+  .carousel-foot-right{display:flex;gap:10px;align-items:center;flex:none}
+  .carousel-arrow{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.04);border:1.5px solid var(--line2);color:#fff;font-size:22px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex:none;transition:all .15s ease;font-family:inherit}
   .carousel-arrow:hover{background:#fff;color:#000;border-color:#fff}
-  .carousel-arrow.prev{left:12px}
-  .carousel-arrow.next{right:12px}
-  .carousel-dots{display:flex;gap:8px;justify-content:center;padding:0 0 18px}
-  .carousel-dots button{width:10px;height:10px;border-radius:50%;border:none;background:#3d3d44;cursor:pointer;padding:0}
-  .carousel-dots button.active{background:#fff}
-  @media(max-width:560px){.carousel-slide{padding:20px 46px}.carousel-slide .crest{width:62px;height:62px;border-radius:15px}.carousel-slide .crest.generic svg{width:40px;height:40px}.carousel-slide .team-name{font-size:14px}.carousel-arrow{width:36px;height:36px;font-size:20px}.carousel-arrow.prev{left:6px}.carousel-arrow.next{right:6px}}
+  .carousel-pause{font-size:13px;letter-spacing:1px}
+  .carousel-dots{display:flex;gap:8px;justify-content:center;align-items:center;flex:1}
+  .carousel-dots button{width:9px;height:9px;border-radius:999px;border:none;background:#3d3d44;cursor:pointer;padding:0;transition:all .2s ease}
+  .carousel-dots button.active{background:#fff;width:26px}
+  @media(max-width:560px){
+    .carousel-head{padding:16px 16px 0}
+    .carousel-title{font-size:13px;letter-spacing:2px}
+    .carousel-counter{display:none}
+    .carousel-all{padding:6px 12px;font-size:11px}
+    .carousel-slide{padding:14px 14px 4px}
+    .cs-crest{height:76px}
+    .cs-crest img{max-height:76px;max-width:104px}
+    .cs-crest.generic svg{width:64px;height:64px}
+    .cs-team-name{font-size:13px}
+    .cs-score{font-size:clamp(34px,11vw,48px);padding-top:14px}
+    .carousel-foot{padding:10px 16px 16px}
+    .carousel-arrow{width:38px;height:38px;font-size:19px}
+    .carousel-pause{font-size:11px}
+    .carousel-watermark{height:160px;right:-30px;bottom:-24px}
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -371,11 +398,10 @@
         <p class="muted" id="nmMsg" style="margin-top:12px"></p>
       </form>
       <p class="muted" id="viewerNote" style="display:none"></p>
-      <div class="grid" id="stats"></div>
+      <div id="recent"></div>
+      <div class="grid" id="stats" style="margin-top:22px"></div>
       <h3>Destaques</h3>
       <div class="highlight" id="highlights"></div>
-      <h3>Últimos jogos</h3>
-      <div id="recent"></div>
       <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="exportBtn">Exportar dados</button>
         <button class="btn ghost" id="importBtn">Importar dados</button>
@@ -919,12 +945,23 @@ function scorersLine(m){
     .sort((a, b) => (Number(b.goals) || 0) - (Number(a.goals) || 0));
   if(!goals.length) return '';
   const parts = goals.map(s => playerName(s.playerId).toUpperCase() + ((Number(s.goals) || 0) > 1 ? ' (' + Number(s.goals) + 'X)' : ''));
-  const text = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' e ' + parts[parts.length - 1] : parts[0];
-  return 'Gols: ' + text;
+  return 'GOLS: ' + parts.join(', ');
+}
+function carouselCrestHTML(crest, name){
+  if(crest) return '<span class="cs-crest"><img src="' + crest + '" alt="Escudo de ' + esc(name) + '"></span>';
+  return '<span class="cs-crest generic" title="Sem escudo cadastrado">' + GENERIC_CREST + '</span>';
+}
+function carouselMatchupHTML(m){
+  return '<div class="cs-matchup">'
+    + '<div class="cs-team"><span class="cs-crest"><img src="' + MANCHA_LOGO + '" alt="Escudo do Mancha Negra"></span><span class="cs-team-name">Mancha Negra</span></div>'
+    + '<div class="cs-score">' + Number(m.gf) + ' <span class="cs-x">×</span> ' + Number(m.ga) + '</div>'
+    + '<div class="cs-team">' + carouselCrestHTML(opponentCrest(m.opponent), m.opponent) + '<span class="cs-team-name">' + esc(m.opponent) + '</span></div>'
+    + '</div>';
 }
 let carouselIndex = 0;
 let carouselTimer = null;
 let carouselPaused = false;
+let carouselManualPaused = false;
 function carouselGo(i){
   const track = document.getElementById('carouselTrack');
   if(!track) return;
@@ -933,10 +970,12 @@ function carouselGo(i){
   carouselIndex = ((i % total) + total) % total;
   track.style.transform = 'translateX(-' + (carouselIndex * 100) + '%)';
   document.querySelectorAll('#carouselDots button').forEach((b, j) => b.classList.toggle('active', j === carouselIndex));
+  const counter = document.getElementById('carouselCounter');
+  if(counter) counter.textContent = String(carouselIndex + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
 }
 function carouselRestart(){
   if(carouselTimer) clearInterval(carouselTimer);
-  carouselTimer = setInterval(() => { if(!carouselPaused) carouselGo(carouselIndex + 1); }, 4500);
+  carouselTimer = setInterval(() => { if(!carouselPaused && !carouselManualPaused) carouselGo(carouselIndex + 1); }, 4500);
 }
 function renderCarousel(){
   const el = document.getElementById('recent');
@@ -951,26 +990,44 @@ function renderCarousel(){
     const meta = matchDateLabel(m) + ' · ' + (m.type === 'torneio' ? ('Torneio' + (m.tournament ? ' ' + esc(m.tournament) : '')) : 'Amistoso');
     const scorers = scorersLine(m);
     return '<div class="carousel-slide"><div class="cs-meta">' + meta + '</div>'
-      + matchupHTML(m)
+      + carouselMatchupHTML(m)
       + '<div class="cs-result">' + matchResultLabel(m) + '</div>'
-      + (scorers ? '<div class="cs-scorers">' + esc(scorers) + '</div>' : '')
+      + (scorers ? '<div class="cs-scorers">' + esc(scorers).replace('GOLS:', '<strong>GOLS:</strong>') + '</div>' : '')
       + '</div>';
   };
   el.innerHTML = '<div class="carousel" id="carousel">'
+    + '<img class="carousel-watermark" src="' + MANCHA_LOGO + '" alt="" aria-hidden="true">'
+    + '<div class="carousel-head"><span class="carousel-title">Últimos jogos</span>'
+    + '<span class="carousel-head-right"><span class="carousel-counter" id="carouselCounter">01 / ' + String(recent.length).padStart(2, '0') + '</span>'
+    + '<button type="button" class="carousel-all" id="carouselAll">Ver todas &rsaquo;</button></span></div>'
     + '<div class="carousel-track" id="carouselTrack">' + recent.map(slide).join('') + '</div>'
     + (recent.length > 1
-      ? '<button type="button" class="carousel-arrow prev" id="carouselPrev" aria-label="Jogo anterior">‹</button>'
-        + '<button type="button" class="carousel-arrow next" id="carouselNext" aria-label="Próximo jogo do carrossel">›</button>'
+      ? '<div class="carousel-foot">'
+        + '<button type="button" class="carousel-arrow prev" id="carouselPrev" aria-label="Jogo anterior">‹</button>'
         + '<div class="carousel-dots" id="carouselDots">' + recent.map((_, i) => '<button type="button" aria-label="Ir para o jogo ' + (i + 1) + '"></button>').join('') + '</div>'
+        + '<span class="carousel-foot-right">'
+        + '<button type="button" class="carousel-arrow carousel-pause" id="carouselPause" aria-label="Pausar carrossel" title="Pausar">❚❚</button>'
+        + '<button type="button" class="carousel-arrow next" id="carouselNext" aria-label="Próximo jogo do carrossel">›</button>'
+        + '</span></div>'
       : '')
     + '</div>';
   carouselIndex = 0;
   carouselPaused = false;
+  carouselManualPaused = false;
   carouselGo(0);
+  document.getElementById('carouselAll').addEventListener('click', () => goTab('partidas'));
   if(recent.length > 1){
     const box = document.getElementById('carousel');
     document.getElementById('carouselPrev').addEventListener('click', () => { carouselGo(carouselIndex - 1); carouselRestart(); });
     document.getElementById('carouselNext').addEventListener('click', () => { carouselGo(carouselIndex + 1); carouselRestart(); });
+    const pauseBtn = document.getElementById('carouselPause');
+    pauseBtn.addEventListener('click', () => {
+      carouselManualPaused = !carouselManualPaused;
+      pauseBtn.textContent = carouselManualPaused ? '▶' : '❚❚';
+      pauseBtn.setAttribute('aria-label', carouselManualPaused ? 'Retomar carrossel' : 'Pausar carrossel');
+      pauseBtn.title = carouselManualPaused ? 'Retomar' : 'Pausar';
+      if(!carouselManualPaused) carouselRestart();
+    });
     document.querySelectorAll('#carouselDots button').forEach((b, i) => b.addEventListener('click', () => { carouselGo(i); carouselRestart(); }));
     box.addEventListener('mouseenter', () => { carouselPaused = true; });
     box.addEventListener('mouseleave', () => { carouselPaused = false; });
