@@ -288,6 +288,42 @@
     .carousel-pause{font-size:11px}
     .carousel-watermark{height:160px;right:-30px;bottom:-24px}
   }
+  /* ---- aba História ---- */
+  .hist-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#1e1e22 0%,#000 72%);border:1px solid var(--line);border-radius:24px;padding:clamp(28px,5vw,48px);margin-bottom:22px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .hist-hero img{height:clamp(150px,26vw,230px);width:auto;object-fit:contain;display:block;margin:0 auto 18px}
+  .hist-hero .hero-kicker{margin-bottom:8px}
+  .hist-hero .hero-title{font-size:clamp(30px,6vw,52px)}
+  .hist-hero .hero-sub{margin:14px auto 0;max-width:620px}
+  .hist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:8px}
+  .hist-grid .card:first-child{background:#fff;color:#000}
+  .hist-grid .card:first-child .label{color:#555}
+  .hist-era{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:22px clamp(18px,3vw,28px);margin-bottom:14px}
+  .hist-era .era-years{color:var(--muted);font-size:12px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase}
+  .hist-era h4{margin:6px 0 8px;font-size:clamp(20px,3.4vw,26px);font-weight:900;text-transform:uppercase;letter-spacing:1px;line-height:1.1}
+  .hist-era p{margin:0;color:var(--grey);max-width:760px}
+  .era-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .era-stat{border:1.5px solid var(--line2);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:var(--grey);white-space:nowrap}
+  .era-stat strong{color:#fff}
+  .hist-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .hist-list{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:20px}
+  .hist-list h4{margin:0 0 14px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}
+  .hist-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .hist-row:last-child{border-bottom:none}
+  .hist-row .pos{font-weight:900;color:var(--muted);width:30px;flex:none}
+  .hist-row .pname{font-weight:800;flex:1;min-width:0;overflow-wrap:anywhere}
+  .hist-row .pval{font-weight:900;font-size:20px;flex:none}
+  .hist-row .plabel{color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+  .hist-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .hist-record{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:20px 18px}
+  .hist-record .rlabel{color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px}
+  .hist-record .rvalue{font-size:clamp(26px,4vw,36px);font-weight:900;line-height:1.1;margin-top:8px}
+  .hist-record .rdetail{color:var(--grey);margin-top:6px;font-size:15px}
+  .hist-close{position:relative;overflow:hidden;background:linear-gradient(135deg,#1e1e22 0%,#000 72%);border:1.5px solid #fff;border-radius:24px;padding:clamp(26px,4vw,40px);margin-top:26px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+  .hist-close .close-phrase{font-size:clamp(22px,4.4vw,34px);font-weight:900;text-transform:uppercase;letter-spacing:1px;line-height:1.15;margin:0}
+  .hist-close .close-sub{color:var(--grey);margin:12px auto 0;max-width:600px}
+  .hist-sponsors{display:flex;align-items:center;justify-content:center;gap:10px 36px;flex-wrap:wrap;margin-top:22px}
+  .hist-sponsors img{height:38px;width:auto;max-width:150px;object-fit:contain;display:block}
+  @media(max-width:560px){.hist-sponsors img{height:30px}.era-stat{font-size:12px;padding:5px 11px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -307,6 +343,7 @@
         <button data-tab="partidas">Partidas</button>
         <button data-tab="ranking">Ranking</button>
         <button data-tab="elenco">Elenco</button>
+        <button data-tab="historia">História</button>
         <button data-tab="perfil">Meu Perfil</button>
         <button data-tab="acesso" id="acessoTab" style="display:none">Acesso</button>
       </div>
@@ -503,6 +540,10 @@
       </form>
       <div id="playerList"></div>
     </section>
+
+    <section id="historia">
+      <div id="historiaContent"></div>
+    </section>
   
     <section id="acesso">
       <h2>Acesso</h2>
@@ -671,7 +712,7 @@ function showScreen(name){
   const pend = document.getElementById('pendingSection');
   const block = document.getElementById('blockedSection');
   const nav = document.querySelector('nav');
-  const appSections = ['inicio','partidas','ranking','elenco','acesso','perfil'];
+  const appSections = ['inicio','partidas','ranking','elenco','historia','acesso','perfil'];
   login.style.display = name === 'login' ? 'block' : 'none';
   pend.style.display = name === 'pending' ? 'block' : 'none';
   block.style.display = name === 'blocked' ? 'block' : 'none';
@@ -1539,7 +1580,116 @@ function renderScorers(){
   }));
 }
 window.removeScorer = function(id){ delete editingScorers[id]; renderScorers(); };
-function renderAll(){ renderStats(); renderMatches(); renderRanking(); renderPlayers(); renderScorers(); }
+// ---- Aba História: tudo calculado dos dados carregados do Supabase ----
+function histYear(m){ return Number(String(m.date || '').slice(0, 4)) || 0; }
+function histPeriodStats(matches){
+  const w = matches.filter(x=>Number(x.gf)>Number(x.ga)).length;
+  const d = matches.filter(x=>Number(x.gf)===Number(x.ga)).length;
+  const l = matches.filter(x=>Number(x.gf)<Number(x.ga)).length;
+  const gf = matches.reduce((a,x)=>a+(Number(x.gf)||0),0);
+  const ga = matches.reduce((a,x)=>a+(Number(x.ga)||0),0);
+  const goals = {};
+  matches.forEach(m => (m.scorers||[]).forEach(s => { goals[s.playerId] = (goals[s.playerId]||0) + (Number(s.goals)||0); }));
+  let scorer = null;
+  Object.keys(goals).forEach(id => { if(goals[id] > 0 && (!scorer || goals[id] > scorer.goals)) scorer = { id, name: playerName(id), goals: goals[id] }; });
+  return { n: matches.length, w, d, l, gf, ga, scorer };
+}
+function histEraHTML(years, title, text, stats){
+  let chips = '';
+  if(stats && stats.n > 0){
+    chips = '<div class="era-stats">'
+      + '<span class="era-stat"><strong>' + stats.n + '</strong> ' + (stats.n === 1 ? 'partida' : 'partidas') + '</span>'
+      + '<span class="era-stat"><strong>' + stats.w + '</strong> ' + (stats.w === 1 ? 'vitória' : 'vitórias') + '</span>'
+      + '<span class="era-stat"><strong>' + stats.d + '</strong> ' + (stats.d === 1 ? 'empate' : 'empates') + '</span>'
+      + '<span class="era-stat"><strong>' + stats.l + '</strong> ' + (stats.l === 1 ? 'derrota' : 'derrotas') + '</span>'
+      + '<span class="era-stat"><strong>' + stats.gf + '</strong> gols pró</span>'
+      + '<span class="era-stat"><strong>' + stats.ga + '</strong> gols contra</span>'
+      + (stats.scorer ? '<span class="era-stat">Artilheiro do período: <strong>' + esc(stats.scorer.name) + ' (' + stats.scorer.goals + ')</strong></span>' : '')
+      + '</div>';
+  }
+  return '<div class="hist-era"><div class="era-years">' + years + '</div><h4>' + title + '</h4><p>' + text + '</p>' + chips + '</div>';
+}
+function histTopListHTML(title, rows, valueKey, valueLabel){
+  const body = rows.length
+    ? rows.map((r, i) => '<div class="hist-row"><span class="pos">' + (i+1) + 'º</span>' + avatarHTML(r.photo, r.name, 'sm') + '<span class="pname">' + esc(r.name) + '</span><span class="pval">' + r[valueKey] + '</span><span class="plabel">' + valueLabel + '</span></div>').join('')
+    : '<p class="muted">Ainda sem registros.</p>';
+  return '<div class="hist-list"><h4>' + title + '</h4>' + body + '</div>';
+}
+function renderHistoria(){
+  const el = document.getElementById('historiaContent');
+  if(!el) return;
+  const matches = state.matches || [];
+  const total = histPeriodStats(matches);
+  const years = matches.map(histYear).filter(y => y > 0);
+  const firstYear = years.length ? Math.min.apply(null, years) : 0;
+  const lastYear = years.length ? Math.max.apply(null, years) : 0;
+  const yearsCount = (firstYear && lastYear) ? (lastYear - firstYear + 1) : 0;
+  const inRange = (a, b) => matches.filter(m => { const y = histYear(m); return y >= a && y <= b; });
+  const ranking = computeRanking();
+  const byKey = key => [...ranking].filter(r => r[key] > 0).sort((a,b) => b[key] - a[key] || a.name.localeCompare(b.name, 'pt-BR'));
+  const topScorers = byKey('gols').slice(0, 5);
+  const topAssists = byKey('assists').slice(0, 5);
+  const topDecisive = byKey('ga').slice(0, 5);
+  // Recordes
+  let biggestWin = null, mostGoals = null;
+  matches.forEach(m => {
+    const diff = Number(m.gf) - Number(m.ga);
+    if(diff > 0 && (!biggestWin || diff > biggestWin.diff || (diff === biggestWin.diff && Number(m.gf) > Number(biggestWin.m.gf)))) biggestWin = { m, diff };
+    const sum = Number(m.gf) + Number(m.ga);
+    if(!mostGoals || sum > mostGoals.sum) mostGoals = { m, sum };
+  });
+  const yearGoals = {};
+  matches.forEach(m => { const y = histYear(m); if(!y) return; (m.scorers||[]).forEach(s => { const k = s.playerId + '|' + y; yearGoals[k] = (yearGoals[k]||0) + (Number(s.goals)||0); }); });
+  let bestYear = null;
+  Object.keys(yearGoals).forEach(k => {
+    if(yearGoals[k] <= 0) return;
+    const parts = k.split('|');
+    if(!bestYear || yearGoals[k] > bestYear.goals) bestYear = { name: playerName(parts[0]), year: parts[1], goals: yearGoals[k] };
+  });
+  const mostMatches = byKey('jogos')[0] || null;
+  const recordCard = (label, value, detail) => '<div class="hist-record"><div class="rlabel">' + label + '</div><div class="rvalue">' + value + '</div><div class="rdetail">' + detail + '</div></div>';
+  const matchDetail = m => 'contra ' + esc(m.opponent) + (histYear(m) ? ', em ' + histYear(m) : '');
+  const records = '<div class="hist-records">'
+    + (biggestWin ? recordCard('Maior vitória', Number(biggestWin.m.gf) + ' x ' + Number(biggestWin.m.ga), matchDetail(biggestWin.m)) : '')
+    + (mostGoals ? recordCard('Jogo com mais gols', mostGoals.sum + ' gols', Number(mostGoals.m.gf) + ' x ' + Number(mostGoals.m.ga) + ' ' + matchDetail(mostGoals.m)) : '')
+    + (bestYear ? recordCard('Maior artilharia em um ano', bestYear.goals + ' gols', esc(bestYear.name) + ', em ' + bestYear.year) : '')
+    + (mostMatches ? recordCard('Mais partidas pelo time', mostMatches.jogos + ' jogos', esc(mostMatches.name)) : '')
+    + '</div>';
+  const cards = [['Partidas', total.n],['Vitórias', total.w],['Empates', total.d],['Derrotas', total.l],['Gols pró', total.gf],['Gols contra', total.ga],['Saldo', total.gf - total.ga],['Jogadores na história', state.players.length],['Anos de história', yearsCount]];
+  const sponsors = SPONSORS.map(s => s.logo
+    ? '<img src="' + s.logo + '" alt="' + esc(s.name) + '">'
+    : '<span class="sponsor">' + esc(s.name) + '</span>').join('');
+  el.innerHTML =
+    '<div class="hist-hero">'
+    + '<img src="' + MANCHA_LOGO + '" alt="Escudo do Mancha Negra">'
+    + '<p class="hero-kicker">Mancha Negra' + (firstYear ? ', desde ' + firstYear : '') + '</p>'
+    + '<h2 class="hero-title">A história do Colossal</h2>'
+    + '<p class="hero-sub">Desde ' + (firstYear || 2012) + ', o Mancha Negra coleciona amistosos, gols e resenha. Esta página conta essa trajetória com os números registrados no site, atualizados a cada partida.</p>'
+    + '</div>'
+    + '<h3>Números totais</h3>'
+    + '<div class="hist-grid">' + cards.map(c => '<div class="card"><div class="num">' + c[1] + '</div><div class="label">' + c[0] + '</div></div>').join('') + '</div>'
+    + '<h3>Linha do tempo</h3>'
+    + histEraHTML('2012 a 2015', 'O começo', 'Os primeiros registros do time. Poucos jogos por ano, a base sendo formada e os primeiros nomes entrando para a história do Mancha.', histPeriodStats(inRange(2012, 2015)))
+    + histEraHTML('2019 a 2023', 'Anos de poucos registros', 'O time segue jogando, mas com menos partidas anotadas. Os números abaixo são só dos jogos registrados no site, então não contam tudo o que aconteceu em campo nesse período.', histPeriodStats(inRange(2019, 2023)))
+    + histEraHTML('2024', 'A retomada', 'O histórico volta a ser anotado jogo a jogo e o Mancha enche a agenda de amistosos. É a partir daqui que os números ficam completos.', histPeriodStats(inRange(2024, 2024)))
+    + histEraHTML('2025', 'O ano das assistências', 'Além dos gols, o site passa a registrar as assistências de cada partida. Quem decide e quem serve ganham o mesmo destaque no ranking.', histPeriodStats(inRange(2025, 2025)))
+    + histEraHTML('2026', 'O ano mais recente', 'A temporada mais recente registrada no site, com a artilharia disputada jogo a jogo até o fim.', histPeriodStats(inRange(2026, 2026)))
+    + histEraHTML('2027', 'Nova fase', 'Logo nova com três estrelas, uniforme novo e patrocinadores na camisa. Um capítulo aberto, que a gente completa a cada jogo da nova temporada.', null)
+    + '<h3>Os nomes da história</h3>'
+    + '<div class="hist-cols">'
+    + histTopListHTML('Artilharia de todos os tempos', topScorers, 'gols', 'gols')
+    + histTopListHTML('Maiores garçons', topAssists, 'assists', 'assist.')
+    + histTopListHTML('Mais decisivos', topDecisive, 'ga', 'G+A')
+    + '</div>'
+    + '<h3>Recordes</h3>'
+    + records
+    + '<div class="hist-close">'
+    + '<p class="close-phrase">O Colossal segue escrevendo a própria história</p>'
+    + '<p class="close-sub">Cada partida registrada entra para os números desta página. Obrigado a quem joga, a quem torce e a quem apoia o Mancha Negra.</p>'
+    + '<div class="hist-sponsors">' + sponsors + '</div>'
+    + '</div>';
+}
+function renderAll(){ renderStats(); renderMatches(); renderRanking(); renderPlayers(); renderScorers(); renderHistoria(); }
 
 window.editPlayer = function(id){ if(!isAdmin()) return; const p = state.players.find(x=>x.id===id); if(!p) return; document.getElementById('playerId').value=p.id; document.getElementById('pName').value=p.name; document.getElementById('pPos').value=p.position||'Outro'; document.getElementById('pNumber').value=p.number||''; pendingPhoto = null; document.getElementById('pPhoto').value=''; setPhotoPreview(cleanPhoto(p.photo)); document.getElementById('playerSubmit').textContent='Salvar alterações'; document.getElementById('playerCancel').style.display='inline-block'; window.scrollTo({top:0,behavior:'smooth'}); };
 window.deletePlayer = async function(id){ if(!isAdmin()) return; const p = state.players.find(x=>x.id===id); if(!p) return; if(!confirm('Excluir '+p.name+' do elenco? Os gols e assistências dele nas partidas também serão removidos.')) return; const { error } = await sb.from('players').delete().eq('id', id); if(error){ alert('Não foi possível excluir: ' + error.message); return; } await loadData(); };
