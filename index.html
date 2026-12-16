@@ -294,6 +294,15 @@
   .hist-hero .hero-kicker{margin-bottom:8px}
   .hist-hero .hero-title{font-size:clamp(30px,6vw,52px)}
   .hist-hero .hero-sub{margin:14px auto 0;max-width:620px}
+  .hist-titles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px}
+  .hist-title{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(160deg,#1e1e22 0%,#000 75%);padding:20px 14px 16px;text-align:center}
+  .hist-title .trophy{font-size:38px;line-height:1;display:block}
+  .hist-title .tname{font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.5px;line-height:1.25;margin-top:12px}
+  .hist-title .tyear{color:var(--muted);font-size:13px;font-weight:900;letter-spacing:2px;margin-top:5px}
+  .hist-title .tplace{display:inline-block;margin-top:10px;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;background:#fff;color:#000}
+  .hist-title.silver .tplace{background:transparent;color:var(--grey);border:1.5px solid var(--line2)}
+  .hist-titles-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .hist-titles-head .titles-count{color:var(--grey);font-weight:800;font-size:15px}
   .hist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:8px}
   .hist-grid .card:first-child{background:#fff;color:#000}
   .hist-grid .card:first-child .label{color:#555}
@@ -1659,6 +1668,22 @@ function renderHistoria(){
   const sponsors = SPONSORS.map(s => s.logo
     ? '<img src="' + s.logo + '" alt="' + esc(s.name) + '">'
     : '<span class="sponsor">' + esc(s.name) + '</span>').join('');
+  // Títulos reais do Colossal, passados pelo dono do time.
+  const titles = [
+    { icon: '🏆', name: 'Jogos Internos CJAV', year: 2014, place: 'Campeão', cls: '' },
+    { icon: '🎖️', name: 'Prêmio Fair Play', year: 2014, place: 'Fair Play', cls: '' },
+    { icon: '🥈', name: 'Copa AABB', year: 2015, place: 'Vice-campeão', cls: ' silver' },
+    { icon: '🏆', name: 'Copa ASEUL', year: 2024, place: 'Campeão', cls: '' },
+    { icon: '🏆', name: 'Torneio Natal Antecipado', year: 2025, place: 'Campeão', cls: '' },
+    { icon: '🏆', name: 'Copa ASEUL', year: 2026, place: 'Campeão', cls: '' },
+    { icon: '🥈', name: 'Torneio da B9', year: 2026, place: 'Vice-campeão', cls: ' silver' }
+  ];
+  const championCount = titles.filter(t => t.place === 'Campeão').length;
+  const viceCount = titles.filter(t => t.place === 'Vice-campeão').length;
+  const titlesHTML = '<div class="hist-titles-head"><h3 style="margin-bottom:12px">Títulos do Colossal</h3><span class="titles-count">' + championCount + ' títulos de campeão, ' + viceCount + (viceCount === 1 ? ' vice' : ' vices') + ' e 1 prêmio de Fair Play</span></div>'
+    + '<div class="hist-titles">'
+    + titles.map(t => '<div class="hist-title' + t.cls + '"><span class="trophy" aria-hidden="true">' + t.icon + '</span><div class="tname">' + esc(t.name) + '</div><div class="tyear">' + t.year + '</div><span class="tplace">' + esc(t.place) + '</span></div>').join('')
+    + '</div>';
   el.innerHTML =
     '<div class="hist-hero">'
     + '<img src="' + MANCHA_LOGO + '" alt="Escudo do Mancha Negra">'
@@ -1666,14 +1691,15 @@ function renderHistoria(){
     + '<h2 class="hero-title">A história do Colossal</h2>'
     + '<p class="hero-sub">Desde ' + (firstYear || 2012) + ', o Mancha Negra coleciona amistosos, gols e resenha. Esta página conta essa trajetória com os números registrados no site, atualizados a cada partida.</p>'
     + '</div>'
+    + titlesHTML
     + '<h3>Números totais</h3>'
     + '<div class="hist-grid">' + cards.map(c => '<div class="card"><div class="num">' + c[1] + '</div><div class="label">' + c[0] + '</div></div>').join('') + '</div>'
     + '<h3>Linha do tempo</h3>'
-    + histEraHTML('2012 a 2015', 'O começo', 'Os primeiros registros do time. Poucos jogos por ano, a base sendo formada e os primeiros nomes entrando para a história do Mancha.', histPeriodStats(inRange(2012, 2015)))
+    + histEraHTML('2012 a 2015', 'O começo', 'Os primeiros registros do time. Poucos jogos por ano, a base sendo formada e os primeiros nomes entrando para a história do Mancha. É também a era das primeiras conquistas: campeão dos Jogos Internos CJAV e Prêmio Fair Play em 2014, e vice-campeão da Copa AABB em 2015.', histPeriodStats(inRange(2012, 2015)))
     + histEraHTML('2019 a 2023', 'Anos de poucos registros', 'O time segue jogando, mas com menos partidas anotadas. Os números abaixo são só dos jogos registrados no site, então não contam tudo o que aconteceu em campo nesse período.', histPeriodStats(inRange(2019, 2023)))
-    + histEraHTML('2024', 'A retomada', 'O histórico volta a ser anotado jogo a jogo e o Mancha enche a agenda de amistosos. É a partir daqui que os números ficam completos.', histPeriodStats(inRange(2024, 2024)))
-    + histEraHTML('2025', 'O ano das assistências', 'Além dos gols, o site passa a registrar as assistências de cada partida. Quem decide e quem serve ganham o mesmo destaque no ranking.', histPeriodStats(inRange(2025, 2025)))
-    + histEraHTML('2026', 'O ano mais recente', 'A temporada mais recente registrada no site, com a artilharia disputada jogo a jogo até o fim.', histPeriodStats(inRange(2026, 2026)))
+    + histEraHTML('2024', 'A retomada', 'O histórico volta a ser anotado jogo a jogo e o Mancha enche a agenda de amistosos. É a partir daqui que os números ficam completos, e o ano ainda termina com título: campeão da Copa ASEUL 2024.', histPeriodStats(inRange(2024, 2024)))
+    + histEraHTML('2025', 'O ano das assistências', 'Além dos gols, o site passa a registrar as assistências de cada partida. Quem decide e quem serve ganham o mesmo destaque no ranking. E tem taça de novo: campeão do Torneio Natal Antecipado 2025.', histPeriodStats(inRange(2025, 2025)))
+    + histEraHTML('2026', 'O ano mais recente', 'A temporada mais recente registrada no site, com a artilharia disputada jogo a jogo até o fim, e mais um título para a vitrine: campeão da Copa ASEUL 2026, além do vice-campeonato do Torneio da B9 2026.', histPeriodStats(inRange(2026, 2026)))
     + histEraHTML('2027', 'Nova fase', 'Logo nova com três estrelas, uniforme novo e patrocinadores na camisa. Um capítulo aberto, que a gente completa a cada jogo da nova temporada.', null)
     + '<h3>Os nomes da história</h3>'
     + '<div class="hist-cols">'
