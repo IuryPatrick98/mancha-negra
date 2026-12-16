@@ -985,55 +985,67 @@ window.exportMatchArt = async function(id, btn){
     ctx.fillStyle = '#c9c9cd'; ctx.font = '700 29px ' + sans;
     ctx.fillText(meta, W / 2, 246);
 
-    // Painel do confronto.
+    // Painel do confronto. Escudos em caixas idênticas, alinhados pelo centro
+    // na mesma altura do placar, com respiro garantido dos dois lados.
     ctx.fillStyle = 'rgba(255,255,255,0.055)';
-    artRoundRect(ctx, 64, 292, W - 128, 500, 42); ctx.fill();
+    artRoundRect(ctx, 64, 292, W - 128, 428, 42); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2; ctx.stroke();
 
+    const crestCY = 470;              // centro vertical dos escudos e do placar
+    const crestBoxW = 264, crestBoxH = 300;
+    const crestCX = [232, 848];       // centros horizontais dos dois escudos
     const crestBox = (cx, img, generic) => {
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12;
-      ctx.fillStyle = generic ? '#26262b' : '#ffffff';
-      artRoundRect(ctx, cx - 135, 338, 270, 330, 38); ctx.fill();
-      ctx.restore();
-      if(generic) drawGenericCrestArt(ctx, cx, 503, 190, 220);
-      else drawArtContain(ctx, img, cx - 120, 352, 240, 302);
-    };
-    crestBox(225, manchaImg, !manchaImg);
-    crestBox(855, opponentImg, !opponentImg);
-
-    const teamName = (name, cx) => {
-      const text = String(name || '').toUpperCase();
-      let size = 40;
-      ctx.font = '900 ' + size + 'px ' + condensed;
-      let lines = wrapArtText(ctx, text, 272);
-      while((lines.length > 2 || lines.some(l => ctx.measureText(l).width > 272)) && size > 24){
-        size -= 3; ctx.font = '900 ' + size + 'px ' + condensed;
-        lines = wrapArtText(ctx, text, 272);
-      }
       ctx.fillStyle = '#ffffff';
-      lines.slice(0, 2).forEach((line, i) => ctx.fillText(line, cx, 704 + i * (size + 5)));
+      artRoundRect(ctx, cx - crestBoxW / 2, crestCY - crestBoxH / 2, crestBoxW, crestBoxH, 38); ctx.fill();
+      ctx.restore();
+      // Mesma área interna para os dois escudos, sempre centrados na caixa.
+      if(generic) drawGenericCrestArt(ctx, cx, crestCY, 200, 240);
+      else drawArtContain(ctx, img, cx - 114, crestCY - 132, 228, 264);
     };
-    teamName('Mancha Negra', 225);
-    teamName(m.opponent, 855);
+    crestBox(crestCX[0], manchaImg, !manchaImg);
+    crestBox(crestCX[1], opponentImg, !opponentImg);
 
+    // Placar centralizado entre as caixas, sem encostar nelas nem com dois dígitos.
+    const scoreGap = (crestCX[1] - crestBoxW / 2) - (crestCX[0] + crestBoxW / 2);
     const score = Number(m.gf || 0) + ' x ' + Number(m.ga || 0);
-    fitArtFont(ctx, score, 330, 158, '900', condensed);
+    fitArtFont(ctx, score, scoreGap - 56, 150, '900', condensed);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(score, W / 2, 512);
-    ctx.fillStyle = gold; ctx.fillRect(W / 2 - 54, 610, 108, 6);
+    ctx.fillText(score, W / 2, crestCY);
+    ctx.fillStyle = gold; ctx.fillRect(W / 2 - 54, crestCY + 96, 108, 6);
+
+    // Nomes dos times: uma linha só, na mesma altura e com o mesmo tamanho
+    // de fonte nos dois lados (reduz automaticamente se algum nome for longo).
+    const nameTexts = ['MANCHA NEGRA', String(m.opponent || '').toUpperCase()];
+    const fitName = (t) => {
+      let size = 44, text = t;
+      ctx.font = '900 ' + size + 'px ' + condensed;
+      while(size > 16 && ctx.measureText(text).width > 330){
+        size -= 2; ctx.font = '900 ' + size + 'px ' + condensed;
+      }
+      while(text.length > 4 && ctx.measureText(text).width > 330){
+        text = text.slice(0, -2).trim() + '…';
+      }
+      return { text, size };
+    };
+    const fittedNames = nameTexts.map(fitName);
+    const nameSize = Math.min(...fittedNames.map(n => n.size));
+    ctx.font = '900 ' + nameSize + 'px ' + condensed;
+    ctx.fillStyle = '#ffffff';
+    fittedNames.forEach((n, i) => ctx.fillText(n.text, crestCX[i], 664));
 
     // Resultado.
     const result = Number(m.gf) > Number(m.ga) ? 'VITÓRIA DO COLOSSAL'
       : Number(m.gf) < Number(m.ga) ? 'DERROTA' : 'EMPATE';
     fitArtFont(ctx, result, 920, 72, '900', condensed);
     ctx.fillStyle = result === 'VITÓRIA DO COLOSSAL' ? gold : '#ffffff';
-    ctx.fillText(result, W / 2, 864);
+    ctx.fillText(result, W / 2, 796);
 
     // Goleadores e assistências, com tamanho ajustado ao espaço disponível.
     const goalsText = artNameList(m.scorers, 'goals');
     const assistsText = artNameList(m.scorers, 'assists');
-    let y = 936;
+    let y = 876;
     const drawStat = (label, value, startSize, color, maxLines) => {
       if(!value) return;
       let size = startSize;
