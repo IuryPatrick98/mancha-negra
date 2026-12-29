@@ -184,18 +184,32 @@ window.exportMatchArt = async function(id, btn){
     artRoundRect(ctx, 64, 1172, W - 128, 112, 56); ctx.fill();
     ctx.restore();
     ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke();
-    const slotW = (W - 128) / SPONSORS.length;
-    SPONSORS.forEach((s, i) => {
-      const cx = 64 + slotW * i + slotW / 2;
-      if(sponsorImgs[i]){
-        const big = s.name === 'Nicolas Monteiro';
-        const bw = Math.min(256, slotW - 18);
-        drawArtContain(ctx, sponsorImgs[i], cx - bw / 2, big ? 1176 : 1186, bw, big ? 104 : 84);
+    // Alturas ópticas aprovadas na versão Muse: cada logo na sua altura,
+    // largura pela proporção natural e respiro igual calculado entre os pares.
+    const sponsorHeights = { 'TN': 72, 'Lagarttus': 80, 'Murilo Santana': 70, 'Dr. Leonardo Felix': 66, 'Nicolas Monteiro': 88 };
+    const sponsorItems = SPONSORS.map((s, i) => {
+      const img = sponsorImgs[i];
+      const h = sponsorHeights[s.name] || 72;
+      let w;
+      if(img && img.naturalWidth && img.naturalHeight) w = img.naturalWidth * h / img.naturalHeight;
+      else {
+        ctx.font = '900 30px ' + sans;
+        w = ctx.measureText(s.name.toUpperCase()).width;
       }
+      return { s, img, w, h };
+    });
+    const sponsorInnerX = 80, sponsorInnerW = W - 160;
+    const sponsorTotalW = sponsorItems.reduce((sum, it) => sum + it.w, 0);
+    const sponsorGap = sponsorItems.length > 1
+      ? Math.max(0, (sponsorInnerW - sponsorTotalW) / (sponsorItems.length - 1)) : 0;
+    let sponsorX = sponsorInnerX + Math.max(0, (sponsorInnerW - sponsorTotalW - sponsorGap * (sponsorItems.length - 1)) / 2);
+    sponsorItems.forEach(it => {
+      if(it.img) drawArtContain(ctx, it.img, sponsorX, 1228 - it.h / 2, it.w, it.h);
       else {
         ctx.fillStyle = '#ffffff'; ctx.font = '900 30px ' + sans;
-        ctx.fillText(s.name.toUpperCase(), cx, 1228);
+        ctx.fillText(it.s.name.toUpperCase(), sponsorX + it.w / 2, 1228);
       }
+      sponsorX += it.w + sponsorGap;
     });
     ctx.fillStyle = '#8e8e95'; ctx.font = '600 22px ' + sans;
     ctx.fillText('mancha-negra.vercel.app', W / 2, 1302);
