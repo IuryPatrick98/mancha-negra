@@ -134,7 +134,8 @@ function showScreen(name){
     if(s) s.style.display = name === 'app' ? '' : 'none';
     if(s) s.classList.toggle('active', name === 'app' && id === 'inicio');
   });
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', name === 'app' && b.dataset.tab === 'inicio'));
+  document.querySelectorAll('nav button[data-tab]').forEach(b => b.classList.toggle('active', name === 'app' && b.dataset.tab === 'inicio'));
+  if(name === 'app') setMenuCurrent('inicio');
   if(name === 'app') window.scrollTo({top: 0});
 }
 function applyRoleUI(){
@@ -351,11 +352,38 @@ async function changePassword(e){
 }
 async function logout(){ await sb.auth.signOut(); profile = null; currentUser = null; await enterPublic(); }
 
-document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+const MENU_LABELS = { inicio:'Início', partidas:'Partidas', ranking:'Ranking', elenco:'Elenco', historia:'História', cartinhas:'Cartinhas', perfil:'Meu Perfil', acesso:'Acesso' };
+function setMenuCurrent(tab){
+  const el = document.getElementById('menuCurrent');
+  if(el) el.textContent = MENU_LABELS[tab] || tab;
+}
+function closeNavMenu(){
+  const dd = document.getElementById('navDropdown');
+  const tg = document.getElementById('menuToggle');
+  if(dd) dd.hidden = true;
+  if(tg){ tg.setAttribute('aria-expanded', 'false'); tg.setAttribute('aria-label', 'Abrir menu de abas'); }
+}
+document.getElementById('menuToggle').addEventListener('click', e => {
+  e.stopPropagation();
+  const dd = document.getElementById('navDropdown');
+  const tg = document.getElementById('menuToggle');
+  const open = dd.hidden;
+  dd.hidden = !open;
+  tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+  tg.setAttribute('aria-label', open ? 'Fechar menu de abas' : 'Abrir menu de abas');
+});
+document.addEventListener('click', e => {
+  const nav = document.querySelector('nav.main-nav');
+  if(nav && !nav.contains(e.target)) closeNavMenu();
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeNavMenu(); });
+document.querySelectorAll('nav button[data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button[data-tab]').forEach(x=>x.classList.remove('active'));
   b.classList.add('active');
   document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
   document.getElementById(b.dataset.tab).classList.add('active');
+  setMenuCurrent(b.dataset.tab);
+  closeNavMenu();
 }));
 function goTab(tab){ document.querySelector('nav button[data-tab="'+tab+'"]').click(); }
 function computeRanking(year){

@@ -104,7 +104,7 @@ from (values
   ('Léo Felix', 'Léo Felix', 'ATA', 82, 80, 83, 85, 60, 79),
   ('Kaio Passos', 'Kaio Passos', 'MEI', 81, 77, 84, 82, 65, 70),
   ('Douglas Robert', 'Douglas Robert', 'ZAG', 72, 65, 74, 70, 81, 80),
-  ('Gabriel', 'Gabriel', 'ATA', 68, 67, 66, 69, 55, 75),
+  ('Gabiru', 'GABIRU', 'ATA', 68, 67, 66, 69, 55, 75),
   ('Clayton', 'Clayton', 'ZAG', 75, 80, 80, 80, 81, 80),
   ('Dudu', 'Dudu', 'ZAG', 77, 80, 76, 78, 83, 79),
   ('Leal', 'Leal', 'ZAG', 77, 72, 75, 75, 80, 81),

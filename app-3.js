@@ -79,11 +79,6 @@ function renderCards(){
     summary.innerHTML = '<span class="card-chip total">' + cards.length + ' cartinhas</span>'
       + CARD_LEVELS.map(l => '<span class="card-chip level-' + l.key + '">' + counts[l.key] + ' ' + l.label + '</span>').join('');
   }
-  const legend = document.getElementById('cardLegend');
-  if(legend){
-    legend.textContent = CARD_LEVELS.map(l => l.label + ': ' + l.range).join(' · ')
-      + '. O OVR é calculado dos 6 atributos com peso por posição.';
-  }
   const newBtn = document.getElementById('cardNewBtn');
   if(newBtn) newBtn.style.display = isAdmin() ? '' : 'none';
   if(state.cardsError){
@@ -94,7 +89,7 @@ function renderCards(){
   }
   const q = cardNorm(cardSearchTerm);
   let list = cards.filter(c =>
-    (!q || cardNorm(c.display_name).includes(q))
+    (!q || cardNorm(c.display_name).includes(q) || (cardPlayer(c) && cardNorm(cardPlayer(c).name).includes(q)))
     && (cardPosFilter === 'todas' || c.position === cardPosFilter)
     && (cardLevelFilter === 'todos' || cardLevel(cardOvr(c)) === cardLevelFilter));
   list.sort((a, b) => {

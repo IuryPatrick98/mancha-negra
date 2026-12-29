@@ -18,8 +18,12 @@
         <p>Histórico do time</p>
       </div>
     </div>
-    <nav>
-      <div class="nav-pill">
+    <nav class="main-nav">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="navDropdown" aria-label="Abrir menu de abas">
+        <span class="menu-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="menu-current" id="menuCurrent">Início</span>
+      </button>
+      <div class="nav-dropdown" id="navDropdown" hidden>
         <button class="active" data-tab="inicio">Início</button>
         <button data-tab="partidas">Partidas</button>
         <button data-tab="ranking">Ranking</button>
@@ -229,9 +233,7 @@
   
     <section id="cartinhas">
       <h2>Cartinhas</h2>
-      <p class="muted">As cartas do elenco no estilo FIFA. O OVR é calculado dos 6 atributos com peso por posição, então atacante não perde ponto por defesa baixa e zagueiro vale pela marcação.</p>
       <div class="card-summary" id="cardSummary"></div>
-      <p class="muted" id="cardLegend" style="margin-top:0"></p>
       <button class="btn" id="cardNewBtn" type="button" style="display:none">Nova cartinha</button>
       <form id="cardForm" style="display:none;margin-top:18px">
         <h3 id="cardFormTitle" style="margin-top:0">Nova cartinha</h3>
