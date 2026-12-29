@@ -187,7 +187,11 @@ window.exportMatchArt = async function(id, btn){
     const slotW = (W - 128) / SPONSORS.length;
     SPONSORS.forEach((s, i) => {
       const cx = 64 + slotW * i + slotW / 2;
-      if(sponsorImgs[i]){ const bw = Math.min(256, slotW - 18); drawArtContain(ctx, sponsorImgs[i], cx - bw / 2, 1186, bw, 84); }
+      if(sponsorImgs[i]){
+        const big = s.name === 'Nicolas Monteiro';
+        const bw = Math.min(256, slotW - 18);
+        drawArtContain(ctx, sponsorImgs[i], cx - bw / 2, big ? 1176 : 1186, bw, big ? 104 : 84);
+      }
       else {
         ctx.fillStyle = '#ffffff'; ctx.font = '900 30px ' + sans;
         ctx.fillText(s.name.toUpperCase(), cx, 1228);

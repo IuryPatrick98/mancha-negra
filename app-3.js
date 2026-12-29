@@ -315,3 +315,6 @@ window.downloadCardPng = async function(id){
   a.download = 'cartinha-' + artSlug(c.display_name) + '-' + ovr + '.png';
   a.click();
 };
+
+// Se os dados chegarem antes deste arquivo carregar, renderiza agora.
+renderCards();

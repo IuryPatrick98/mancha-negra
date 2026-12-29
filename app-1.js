@@ -365,15 +365,34 @@ function closeNavMenu(){
   if(dd) dd.hidden = true;
   if(tg){ tg.setAttribute('aria-expanded', 'false'); tg.setAttribute('aria-label', 'Abrir menu de abas'); }
 }
+// Dropdown ancorado ao botão do menu: abre logo abaixo dele, alinhado à
+// esquerda do botão, recuando só o necessário para não vazar da tela.
+function positionNavDropdown(){
+  const dd = document.getElementById('navDropdown');
+  const tg = document.getElementById('menuToggle');
+  const nav = document.querySelector('nav.main-nav');
+  if(!dd || !tg || !nav || dd.hidden) return;
+  const btn = tg.getBoundingClientRect();
+  const navRect = nav.getBoundingClientRect();
+  const width = dd.offsetWidth;
+  const margin = 12;
+  const wanted = btn.left;
+  const maxLeft = Math.max(margin, window.innerWidth - width - margin);
+  const viewportLeft = Math.min(Math.max(wanted, margin), maxLeft);
+  dd.style.left = (viewportLeft - navRect.left) + 'px';
+}
 document.getElementById('menuToggle').addEventListener('click', e => {
   e.stopPropagation();
   const dd = document.getElementById('navDropdown');
   const tg = document.getElementById('menuToggle');
   const open = dd.hidden;
   dd.hidden = !open;
+  if(open) positionNavDropdown();
   tg.setAttribute('aria-expanded', open ? 'true' : 'false');
   tg.setAttribute('aria-label', open ? 'Fechar menu de abas' : 'Abrir menu de abas');
 });
+window.addEventListener('resize', positionNavDropdown);
+window.addEventListener('scroll', positionNavDropdown, { passive: true });
 document.addEventListener('click', e => {
   const nav = document.querySelector('nav.main-nav');
   if(nav && !nav.contains(e.target)) closeNavMenu();
